@@ -1,0 +1,4 @@
+# Normalize line endings so ktlint/Gradle behave consistently across platforms.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.jar binary
