@@ -16,6 +16,17 @@ class LanTlsClientTest {
     }
 
     @Test
+    fun inMemoryCertPinStore_removeDropsPinSoNextConnectReTrusts() {
+        val store = InMemoryCertPinStore()
+        store.put("192.168.1.50", "AA:BB")
+        store.remove(" 192.168.1.50 ")
+        // Removing the pin is what makes the "Re-trust" action work: the next handshake
+        // sees no stored pin and trusts the new certificate.
+        assertNull(store.get("192.168.1.50"))
+        assertEquals(CertPinDecision.TrustOnFirstUse, resolveCertPin(store.get("192.168.1.50"), "CC:DD", "192.168.1.50"))
+    }
+
+    @Test
     fun resolveCertPin_trustsOnFirstUseWhenNoPinStored() {
         val decision = resolveCertPin(existingPin = null, presentedFingerprint = "AA:BB", host = "192.168.1.50")
         assertEquals(CertPinDecision.TrustOnFirstUse, decision)
