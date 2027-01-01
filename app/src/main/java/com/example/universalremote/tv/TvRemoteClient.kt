@@ -2,6 +2,7 @@ package com.example.universalremote.tv
 
 interface TvRemoteListener {
     fun onStateChanged(state: TvConnectionState)
+
     fun onTokenReceived(brand: TvBrand, host: String, token: String)
 }
 
@@ -12,9 +13,13 @@ interface TvRemoteClient {
         get() = true
 
     fun connect(rawIp: String, token: String? = null)
+
     fun submitPairingCode(code: String) {}
+
     fun disconnect()
+
     fun sendKey(key: RemoteKey)
+
     fun launchApp(app: TvApp)
 
     /**
@@ -23,5 +28,6 @@ interface TvRemoteClient {
      * silent no-op so simple clients (IR) stay compiling.
      */
     fun sendText(text: String) {}
+
     fun close()
 }

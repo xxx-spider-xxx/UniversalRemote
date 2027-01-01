@@ -45,30 +45,33 @@ private const val KEY_DIRECTION_SHORT = 3L
 private const val ACTIVE_FEATURES = 622L
 
 // Android KeyEvent.KEYCODE_* values used by Android TV Remote Protocol v2
-private val ANDROID_TV_KEY_CODES: Map<RemoteKey, Int> = mapOf(
-    RemoteKey.POWER to 26,
-    RemoteKey.MUTE to 164,
-    RemoteKey.UP to 19,
-    RemoteKey.DOWN to 20,
-    RemoteKey.LEFT to 21,
-    RemoteKey.RIGHT to 22,
-    RemoteKey.OK to 23,
-    RemoteKey.BACK to 4,
-    RemoteKey.HOME to 3,
-    RemoteKey.VOLUME_UP to 24,
-    RemoteKey.VOLUME_DOWN to 25,
-    RemoteKey.CHANNEL_UP to 166,
-    RemoteKey.CHANNEL_DOWN to 167,
-)
+private val ANDROID_TV_KEY_CODES: Map<RemoteKey, Int> =
+    mapOf(
+        RemoteKey.POWER to 26,
+        RemoteKey.MUTE to 164,
+        RemoteKey.UP to 19,
+        RemoteKey.DOWN to 20,
+        RemoteKey.LEFT to 21,
+        RemoteKey.RIGHT to 22,
+        RemoteKey.OK to 23,
+        RemoteKey.BACK to 4,
+        RemoteKey.HOME to 3,
+        RemoteKey.VOLUME_UP to 24,
+        RemoteKey.VOLUME_DOWN to 25,
+        RemoteKey.CHANNEL_UP to 166,
+        RemoteKey.CHANNEL_DOWN to 167
+    )
 
-private val ANDROID_TV_APP_LINKS: Map<TvApp, String> = mapOf(
-    TvApp.NETFLIX to "https://www.netflix.com/title",
-    TvApp.YOUTUBE to "https://www.youtube.com",
-    TvApp.PRIME_VIDEO to "https://app.primevideo.com",
-    TvApp.DISNEY_PLUS to "https://www.disneyplus.com",
-)
+private val ANDROID_TV_APP_LINKS: Map<TvApp, String> =
+    mapOf(
+        TvApp.NETFLIX to "https://www.netflix.com/title",
+        TvApp.YOUTUBE to "https://www.youtube.com",
+        TvApp.PRIME_VIDEO to "https://app.primevideo.com",
+        TvApp.DISNEY_PLUS to "https://www.disneyplus.com"
+    )
 
 internal fun RemoteKey.toAndroidTvKeyCode(): Int? = ANDROID_TV_KEY_CODES[this]
+
 internal fun TvApp.toAndroidTvAppLink(): String? = ANDROID_TV_APP_LINKS[this]
 
 /**
@@ -77,14 +80,14 @@ internal fun TvApp.toAndroidTvAppLink(): String? = ANDROID_TV_APP_LINKS[this]
  * message, so character-by-character key injection is the supported route.
  */
 internal fun charToAndroidTvKeyCode(char: Char): Int? = when {
-    char.isDigit() -> char.code - '0'.code + 7       // KEYCODE_0..9 = 7..16
+    char.isDigit() -> char.code - '0'.code + 7 // KEYCODE_0..9 = 7..16
     char.isLetter() -> char.lowercaseChar().code - 'a'.code + 29 // KEYCODE_A..Z = 29..54
-    char == ' ' -> 62                                // KEYCODE_SPACE
-    char == '.' -> 76                                // KEYCODE_PERIOD
-    char == ',' -> 55                                // KEYCODE_COMMA
-    char == '-' -> 69                                // KEYCODE_MINUS
-    char == '/' -> 75                                // KEYCODE_SLASH
-    char == '@' -> 71                                // KEYCODE_AT
+    char == ' ' -> 62 // KEYCODE_SPACE
+    char == '.' -> 76 // KEYCODE_PERIOD
+    char == ',' -> 55 // KEYCODE_COMMA
+    char == '-' -> 69 // KEYCODE_MINUS
+    char == '/' -> 75 // KEYCODE_SLASH
+    char == '@' -> 71 // KEYCODE_AT
     else -> null
 }
 
@@ -168,18 +171,15 @@ internal fun buildRemoteAppLinkLaunch(appLink: String): ByteArray = encodeProto 
     }
 }
 
-class AndroidTvRemoteClient(
-    context: Context,
-    private val listener: TvRemoteListener,
-) : TvRemoteClient {
-
+class AndroidTvRemoteClient(context: Context, private val listener: TvRemoteListener) : TvRemoteClient {
     override val brand: TvBrand = TvBrand.ANDROID_TV
 
-    override val capabilities: TvCapabilities = TvCapabilities(
-        supportsWakeOnLan = true,
-        supportsTextInput = true,
-        supportsAppLaunch = true,
-    )
+    override val capabilities: TvCapabilities =
+        TvCapabilities(
+            supportsWakeOnLan = true,
+            supportsTextInput = true,
+            supportsAppLaunch = true
+        )
 
     private val storageDir: File = context.applicationContext.filesDir
     private val ioExecutor = Executors.newCachedThreadPool()
@@ -210,14 +210,15 @@ class AndroidTvRemoteClient(
         status: String,
         isConnected: Boolean = lastState.isConnected,
         requiresPinPairing: Boolean = false,
-        pinPromptMessage: String? = null,
+        pinPromptMessage: String? = null
     ) {
-        val next = TvConnectionState(
-            status = status,
-            isConnected = isConnected,
-            requiresPinPairing = requiresPinPairing,
-            pinPromptMessage = pinPromptMessage,
-        )
+        val next =
+            TvConnectionState(
+                status = status,
+                isConnected = isConnected,
+                requiresPinPairing = requiresPinPairing,
+                pinPromptMessage = pinPromptMessage
+            )
         lastState = next
         mainHandler.post { listener.onStateChanged(next) }
     }
@@ -232,61 +233,68 @@ class AndroidTvRemoteClient(
     @SuppressLint("CustomX509TrustManager")
     private fun createMutualTlsSocket(host: String, port: Int): SSLSocket {
         val (cert, pKey) = ensureIdentity()
-        val keyManager = object : X509KeyManager {
-            override fun getClientAliases(keyType: String?, issuers: Array<out Principal>?): Array<String> =
-                arrayOf("client")
+        val keyManager =
+            object : X509KeyManager {
+                override fun getClientAliases(keyType: String?, issuers: Array<out Principal>?): Array<String> =
+                    arrayOf("client")
 
-            override fun chooseClientAlias(
-                keyType: Array<out String>?,
-                issuers: Array<out Principal>?,
-                socket: Socket?,
-            ): String = "client"
+                override fun chooseClientAlias(
+                    keyType: Array<out String>?,
+                    issuers: Array<out Principal>?,
+                    socket: Socket?
+                ): String = "client"
 
-            override fun getServerAliases(keyType: String?, issuers: Array<out Principal>?): Array<String>? = null
-            override fun chooseServerAlias(
-                keyType: String?,
-                issuers: Array<out Principal>?,
-                socket: Socket?,
-            ): String? = null
+                override fun getServerAliases(keyType: String?, issuers: Array<out Principal>?): Array<String>? = null
 
-            override fun getCertificateChain(alias: String?): Array<X509Certificate> =
-                arrayOf(cert)
+                override fun chooseServerAlias(
+                    keyType: String?,
+                    issuers: Array<out Principal>?,
+                    socket: Socket?
+                ): String? = null
 
-            override fun getPrivateKey(alias: String?): PrivateKey = pKey
-        }
+                override fun getCertificateChain(alias: String?): Array<X509Certificate> = arrayOf(cert)
+
+                override fun getPrivateKey(alias: String?): PrivateKey = pKey
+            }
 
         val factory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
         factory.init(null as KeyStore?)
-        val defaultTm = factory.trustManagers.asSequence().filterIsInstance<X509TrustManager>().first()
+        val defaultTm =
+            factory.trustManagers
+                .asSequence()
+                .filterIsInstance<X509TrustManager>()
+                .first()
 
-        val trustManager = object : X509TrustManager {
-            override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) {
-                defaultTm.checkClientTrusted(chain, authType)
-            }
+        val trustManager =
+            object : X509TrustManager {
+                override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) {
+                    defaultTm.checkClientTrusted(chain, authType)
+                }
 
-            override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {
-                try {
-                    defaultTm.checkServerTrusted(chain, authType)
-                } catch (e: CertificateException) {
-                    if (!isLocalLanIp(host) || chain.isEmpty()) throw e
-                    val digest = MessageDigest.getInstance("SHA-256").digest(chain[0].encoded)
-                    val fingerprint = Base64.encodeToString(digest, Base64.NO_WRAP)
-                    val existing = pinnedCerts.putIfAbsent(host, fingerprint)
-                    if ((existing != null) && (existing != fingerprint)) {
-                        throw CertificateException(
-                            "Android TV certificate changed for $host. Restart the app if replaced.",
-                            e,
-                        )
+                override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {
+                    try {
+                        defaultTm.checkServerTrusted(chain, authType)
+                    } catch (e: CertificateException) {
+                        if (!isLocalLanIp(host) || chain.isEmpty()) throw e
+                        val digest = MessageDigest.getInstance("SHA-256").digest(chain[0].encoded)
+                        val fingerprint = Base64.encodeToString(digest, Base64.NO_WRAP)
+                        val existing = pinnedCerts.putIfAbsent(host, fingerprint)
+                        if ((existing != null) && (existing != fingerprint)) {
+                            throw CertificateException(
+                                "Android TV certificate changed for $host. Restart the app if replaced.",
+                                e
+                            )
+                        }
                     }
                 }
+
+                override fun getAcceptedIssuers(): Array<X509Certificate> = defaultTm.acceptedIssuers
             }
 
-            override fun getAcceptedIssuers(): Array<X509Certificate> = defaultTm.acceptedIssuers
-        }
-
-        val sslContext = SSLContext.getInstance("TLS").apply {
-            init(arrayOf<KeyManager>(keyManager), arrayOf<TrustManager>(trustManager), SecureRandom())
-        }
+        val sslContext =
+            SSLContext.getInstance("TLS").apply {
+                init(arrayOf<KeyManager>(keyManager), arrayOf<TrustManager>(trustManager), SecureRandom())
+            }
         val sslSocket = sslContext.socketFactory.createSocket() as SSLSocket
         sslSocket.connect(InetSocketAddress(host, port), 5000)
         sslSocket.startHandshake()
@@ -355,7 +363,7 @@ class AndroidTvRemoteClient(
                     status = "Enter pairing code shown on TV",
                     isConnected = false,
                     requiresPinPairing = true,
-                    pinPromptMessage = "Enter the 6-character code displayed on $host:",
+                    pinPromptMessage = "Enter the 6-character code displayed on $host:"
                 )
             }
         } catch (e: Exception) {
@@ -383,7 +391,7 @@ class AndroidTvRemoteClient(
                 status = secretResult.exceptionOrNull()?.message ?: "Invalid pairing code",
                 isConnected = false,
                 requiresPinPairing = true,
-                pinPromptMessage = "Code didn't match — enter the 6-character code on $host:",
+                pinPromptMessage = "Code didn't match — enter the 6-character code on $host:"
             )
             return
         }
@@ -410,7 +418,7 @@ class AndroidTvRemoteClient(
                 closeActiveSocket()
                 postState(
                     status = "Pairing error: ${e.message ?: "failed"}",
-                    isConnected = false,
+                    isConnected = false
                 )
             }
         }
@@ -453,7 +461,7 @@ class AndroidTvRemoteClient(
                 if (wasReady) {
                     postState(
                         status = "Error: ${e.message ?: "Disconnected"}",
-                        isConnected = false,
+                        isConnected = false
                     )
                 }
             }
@@ -500,24 +508,27 @@ class AndroidTvRemoteClient(
         val unsupported = text.filterNot { charToAndroidTvKeyCode(it) != null }
         val connectionId = activeConnectionId.get()
         ioExecutor.execute {
-            val result = runCatching {
-                for (char in text) {
-                    val keyCode = charToAndroidTvKeyCode(char) ?: continue
-                    sendFramed(sslSocket, buildRemoteKeyInject(keyCode))
+            val result =
+                runCatching {
+                    for (char in text) {
+                        val keyCode = charToAndroidTvKeyCode(char) ?: continue
+                        sendFramed(sslSocket, buildRemoteKeyInject(keyCode))
+                    }
                 }
-            }
             if (connectionId != activeConnectionId.get()) return@execute
-            result.onFailure { e ->
-                postState(status = "Error: ${e.message ?: "send failed"}", isConnected = false)
-            }.onSuccess {
-                val skipped = unsupported.take(8).map { it }.joinToString("")
-                val note = if (unsupported.isEmpty()) {
-                    "Sent text — focus a search box on the TV first"
-                } else {
-                    "Sent text; unsupported characters skipped: $skipped"
+            result
+                .onFailure { e ->
+                    postState(status = "Error: ${e.message ?: "send failed"}", isConnected = false)
+                }.onSuccess {
+                    val skipped = unsupported.take(8).map { it }.joinToString("")
+                    val note =
+                        if (unsupported.isEmpty()) {
+                            "Sent text — focus a search box on the TV first"
+                        } else {
+                            "Sent text; unsupported characters skipped: $skipped"
+                        }
+                    postState(status = note)
                 }
-                postState(status = note)
-            }
         }
     }
 

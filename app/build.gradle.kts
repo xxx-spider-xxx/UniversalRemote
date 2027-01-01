@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ktlint)
 }
 
 android {
@@ -56,4 +57,55 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+ktlint {
+    version.set("1.5.0")
+    android.set(true)
+    ignoreFailures.set(false)
+    filter {
+        // Generated/templated build dirs are never source we want formatted.
+        exclude { it.file.path.contains("${File.separator}build${File.separator}") }
+    }
+}
+
+// ktlint-gradle 13.1 with AGP 9 only registers the .kts script check, so the CLI is invoked
+// directly for the Android source sets to make sure app/src is actually linted.
+val ktlintCli: Configuration = configurations.create("ktlintCli")
+
+dependencies {
+    ktlintCli("com.pinterest.ktlint:ktlint-cli:1.5.0")
+}
+
+tasks.register<JavaExec>("ktlintSourceCheck") {
+    group = "verification"
+    description = "Runs the ktlint CLI over all Kotlin sources in app/src."
+    dependsOn(configurations.getByName("ktlintCli"))
+    classpath(configurations.getByName("ktlintCli"))
+    mainClass.set("com.pinterest.ktlint.Main")
+    args(
+        "--relative",
+        "src/main/**/*.kt",
+        "src/test/**/*.kt",
+        "src/androidTest/**/*.kt"
+    )
+}
+
+tasks.register<JavaExec>("ktlintSourceFormat") {
+    group = "formatting"
+    description = "Auto-formats all Kotlin sources in app/src with the ktlint CLI."
+    dependsOn(configurations.getByName("ktlintCli"))
+    classpath(configurations.getByName("ktlintCli"))
+    mainClass.set("com.pinterest.ktlint.Main")
+    args(
+        "--relative",
+        "-F",
+        "src/main/**/*.kt",
+        "src/test/**/*.kt",
+        "src/androidTest/**/*.kt"
+    )
+}
+
+tasks.named("check") {
+    dependsOn("ktlintSourceCheck")
 }

@@ -34,13 +34,10 @@ internal fun buildMagicPacket(macBytes: ByteArray): ByteArray {
 }
 
 object WakeOnLan {
-    fun send(
-        rawMac: String,
-        broadcastAddress: String = "255.255.255.255",
-        port: Int = 9,
-    ): Result<Unit> = runCatching {
-        val macBytes = parseMacAddress(rawMac)
-            ?: throw IllegalArgumentException("Invalid MAC address (expected AA:BB:CC:DD:EE:FF)")
+    fun send(rawMac: String, broadcastAddress: String = "255.255.255.255", port: Int = 9): Result<Unit> = runCatching {
+        val macBytes =
+            parseMacAddress(rawMac)
+                ?: throw IllegalArgumentException("Invalid MAC address (expected AA:BB:CC:DD:EE:FF)")
         val magicPacket = buildMagicPacket(macBytes)
         val address = InetAddress.getByName(broadcastAddress)
         DatagramSocket().use { socket ->

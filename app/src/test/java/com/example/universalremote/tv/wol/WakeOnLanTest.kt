@@ -7,10 +7,10 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class WakeOnLanTest {
-
     @Test
     fun parseMacAddress_acceptsCommonFormats() {
-        val expected = byteArrayOf(0xAA.toByte(), 0xBB.toByte(), 0xCC.toByte(), 0xDD.toByte(), 0xEE.toByte(), 0xFF.toByte())
+        val expected =
+            byteArrayOf(0xAA.toByte(), 0xBB.toByte(), 0xCC.toByte(), 0xDD.toByte(), 0xEE.toByte(), 0xFF.toByte())
         assertArrayEquals(expected, parseMacAddress("AA:BB:CC:DD:EE:FF"))
         assertArrayEquals(expected, parseMacAddress("aa-bb-cc-dd-ee-ff"))
         assertArrayEquals(expected, parseMacAddress("aabb.ccdd.eeff"))

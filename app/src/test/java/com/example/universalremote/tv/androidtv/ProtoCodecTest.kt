@@ -1,24 +1,24 @@
 package com.example.universalremote.tv.androidtv
 
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
 
 class ProtoCodecTest {
-
     @Test
     fun encodeAndDecode_roundTripsNestedMessagesAndVarints() {
-        val bytes = encodeProto {
-            writeVarintField(1, 2L)
-            writeVarintField(2, 200L)
-            writeMessageField(10) {
-                writeStringField(1, "androidtvremote")
-                writeStringField(2, "UniversalRemote")
+        val bytes =
+            encodeProto {
+                writeVarintField(1, 2L)
+                writeVarintField(2, 200L)
+                writeMessageField(10) {
+                    writeStringField(1, "androidtvremote")
+                    writeStringField(2, "UniversalRemote")
+                }
             }
-        }
         val decoded = decodeProto(bytes)
         assertEquals(2L, decoded.getVarint(1))
         assertEquals(200L, decoded.getVarint(2))

@@ -51,19 +51,18 @@ internal class ProtoWriter {
     }
 }
 
-internal inline fun encodeProto(block: ProtoWriter.() -> Unit): ByteArray =
-    ProtoWriter().apply(block).toByteArray()
+internal inline fun encodeProto(block: ProtoWriter.() -> Unit): ByteArray = ProtoWriter().apply(block).toByteArray()
 
 /**
  * Minimal protobuf wire-format decoder returning fields grouped by field number.
  */
-internal class ProtoMessage(
-    val varints: Map<Int, Long>,
-    val bytesFields: Map<Int, ByteArray>,
-) {
+internal class ProtoMessage(val varints: Map<Int, Long>, val bytesFields: Map<Int, ByteArray>) {
     fun getVarint(fieldNumber: Int): Long? = varints[fieldNumber]
+
     fun getBytes(fieldNumber: Int): ByteArray? = bytesFields[fieldNumber]
+
     fun getMessage(fieldNumber: Int): ProtoMessage? = bytesFields[fieldNumber]?.let(::decodeProto)
+
     fun hasField(fieldNumber: Int): Boolean = fieldNumber in varints || fieldNumber in bytesFields
 }
 

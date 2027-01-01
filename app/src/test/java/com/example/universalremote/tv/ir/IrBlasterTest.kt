@@ -7,7 +7,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class IrBlasterTest {
-
     @Test
     fun allRemoteKeysEncodeForEveryIrProfile() {
         IrProfile.entries.forEach { profile ->

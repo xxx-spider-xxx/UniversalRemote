@@ -5,9 +5,6 @@ import android.os.Looper
 import com.example.universalremote.tv.CertPinStore
 import com.example.universalremote.tv.InMemoryCertPinStore
 import com.example.universalremote.tv.LanTlsClient
-import com.example.universalremote.tv.allowsPlainHttpFallback
-import com.example.universalremote.tv.certMismatchStatus
-import com.example.universalremote.tv.connectionFailureMessage
 import com.example.universalremote.tv.RemoteKey
 import com.example.universalremote.tv.TvApp
 import com.example.universalremote.tv.TvBrand
@@ -15,8 +12,13 @@ import com.example.universalremote.tv.TvCapabilities
 import com.example.universalremote.tv.TvConnectionState
 import com.example.universalremote.tv.TvRemoteClient
 import com.example.universalremote.tv.TvRemoteListener
+import com.example.universalremote.tv.allowsPlainHttpFallback
+import com.example.universalremote.tv.certMismatchStatus
+import com.example.universalremote.tv.connectionFailureMessage
 import com.example.universalremote.tv.isLocalLanIp
 import com.example.universalremote.tv.normalizeHost
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -24,8 +26,6 @@ import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import org.json.JSONArray
 import org.json.JSONObject
-import java.util.concurrent.atomic.AtomicInteger
-import java.util.concurrent.atomic.AtomicLong
 
 private const val LG_WS_PORT = 3000
 private const val LG_WSS_PORT = 3001
@@ -34,15 +34,17 @@ private const val POINTER_SOCKET_ID = "pointer_socket_1"
 
 internal sealed interface LgKeyCommand {
     data class Ssap(val uri: String, val payload: JSONObject? = null) : LgKeyCommand
+
     data class PointerButton(val name: String) : LgKeyCommand
 }
 
 internal fun RemoteKey.toLgCommand(muted: Boolean): LgKeyCommand = when (this) {
     RemoteKey.POWER -> LgKeyCommand.Ssap("ssap://system/turnOff")
-    RemoteKey.MUTE -> LgKeyCommand.Ssap(
-        "ssap://audio/setMute",
-        JSONObject().put("mute", !muted),
-    )
+    RemoteKey.MUTE ->
+        LgKeyCommand.Ssap(
+            "ssap://audio/setMute",
+            JSONObject().put("mute", !muted)
+        )
     RemoteKey.VOLUME_UP -> LgKeyCommand.Ssap("ssap://audio/volumeUp")
     RemoteKey.VOLUME_DOWN -> LgKeyCommand.Ssap("ssap://audio/volumeDown")
     RemoteKey.CHANNEL_UP -> LgKeyCommand.Ssap("ssap://tv/channelUp")
@@ -56,24 +58,26 @@ internal fun RemoteKey.toLgCommand(muted: Boolean): LgKeyCommand = when (this) {
     RemoteKey.OK -> LgKeyCommand.PointerButton("ENTER")
 }
 
-private val LG_APP_IDS: Map<TvApp, String> = mapOf(
-    TvApp.NETFLIX to "netflix",
-    TvApp.YOUTUBE to "youtube.leanback.v4",
-    TvApp.PRIME_VIDEO to "amazon",
-    TvApp.DISNEY_PLUS to "com.disney.disneyplus-prod",
-)
+private val LG_APP_IDS: Map<TvApp, String> =
+    mapOf(
+        TvApp.NETFLIX to "netflix",
+        TvApp.YOUTUBE to "youtube.leanback.v4",
+        TvApp.PRIME_VIDEO to "amazon",
+        TvApp.DISNEY_PLUS to "com.disney.disneyplus-prod"
+    )
 
 internal fun TvApp.toLgAppId(): String? = LG_APP_IDS[this]
 
 internal fun buildLgTextInputPayload(text: String): String {
-    val payload = JSONObject()
-        .put("type", "text")
-        .put("text", text)
-        .put("showCursor", true)
-        .put("inputMethod", "text")
-        .put("sendAsEnter", false)
-        .put("cursorColor", "#FFFFFF")
-        .put("cursorFontColor", "#000000")
+    val payload =
+        JSONObject()
+            .put("type", "text")
+            .put("text", text)
+            .put("showCursor", true)
+            .put("inputMethod", "text")
+            .put("sendAsEnter", false)
+            .put("cursorColor", "#FFFFFF")
+            .put("cursorFontColor", "#000000")
     return JSONObject()
         .put("id", "req_${System.currentTimeMillis()}")
         .put("type", "request")
@@ -82,29 +86,31 @@ internal fun buildLgTextInputPayload(text: String): String {
         .toString()
 }
 
-internal fun buildLgPointerFrame(buttonName: String): String =
-    "type:button\nname:$buttonName\n\n"
+internal fun buildLgPointerFrame(buttonName: String): String = "type:button\nname:$buttonName\n\n"
 
 internal fun buildLgRegisterPayload(clientKey: String?): String {
-    val permissions = JSONArray(
-        listOf(
-            "LAUNCH",
-            "CONTROL_AUDIO",
-            "CONTROL_POWER",
-            "CONTROL_INPUT_TV",
-            "CONTROL_INPUT_JOYSTICK",
-            "CONTROL_MOUSE_AND_KEYBOARD",
-            "READ_CURRENT_CHANNEL",
-        ),
-    )
-    val manifest = JSONObject()
-        .put("manifestVersion", 1)
-        .put("appVersion", "1.0")
-        .put("permissions", permissions)
-    val payload = JSONObject()
-        .put("forcePairing", false)
-        .put("pairingType", "PROMPT")
-        .put("manifest", manifest)
+    val permissions =
+        JSONArray(
+            listOf(
+                "LAUNCH",
+                "CONTROL_AUDIO",
+                "CONTROL_POWER",
+                "CONTROL_INPUT_TV",
+                "CONTROL_INPUT_JOYSTICK",
+                "CONTROL_MOUSE_AND_KEYBOARD",
+                "READ_CURRENT_CHANNEL"
+            )
+        )
+    val manifest =
+        JSONObject()
+            .put("manifestVersion", 1)
+            .put("appVersion", "1.0")
+            .put("permissions", permissions)
+    val payload =
+        JSONObject()
+            .put("forcePairing", false)
+            .put("pairingType", "PROMPT")
+            .put("manifest", manifest)
     if (!clientKey.isNullOrBlank()) {
         payload.put("client-key", clientKey)
     }
@@ -124,31 +130,30 @@ internal fun buildLgRequestUrl(rawHost: String, useTls: Boolean): String? {
     return "$scheme://$formattedHost:$port"
 }
 
-class LgWebOsRemoteClient(
-    private val listener: TvRemoteListener,
-    pinStore: CertPinStore = InMemoryCertPinStore(),
-) : TvRemoteClient {
-
+class LgWebOsRemoteClient(private val listener: TvRemoteListener, pinStore: CertPinStore = InMemoryCertPinStore()) :
+    TvRemoteClient {
     override val brand: TvBrand = TvBrand.LG_WEBOS
 
-    override val capabilities: TvCapabilities = TvCapabilities(
-        supportsWakeOnLan = true,
-        supportsTextInput = true,
-        supportsAppLaunch = true,
-    )
+    override val capabilities: TvCapabilities =
+        TvCapabilities(
+            supportsWakeOnLan = true,
+            supportsTextInput = true,
+            supportsAppLaunch = true
+        )
 
     private val plainClient = OkHttpClient()
-    private val lanTlsClient = LanTlsClient(
-        baseClient = plainClient,
-        pinStore = pinStore,
-        onPinMismatch = { host ->
-            postState(
-                status = certMismatchStatus(host),
-                isConnected = false,
-                certMismatchHost = host,
-            )
-        },
-    )
+    private val lanTlsClient =
+        LanTlsClient(
+            baseClient = plainClient,
+            pinStore = pinStore,
+            onPinMismatch = { host ->
+                postState(
+                    status = certMismatchStatus(host),
+                    isConnected = false,
+                    certMismatchHost = host
+                )
+            }
+        )
     private val mainHandler = Handler(Looper.getMainLooper())
     private val activeConnectionId = AtomicLong(0L)
     private val nextRequestId = AtomicInteger(10)
@@ -168,13 +173,14 @@ class LgWebOsRemoteClient(
     private fun postState(
         status: String,
         isConnected: Boolean = lastState.isConnected,
-        certMismatchHost: String? = lastState.certMismatchHost,
+        certMismatchHost: String? = lastState.certMismatchHost
     ) {
-        val next = TvConnectionState(
-            status = status,
-            isConnected = isConnected,
-            certMismatchHost = certMismatchHost,
-        )
+        val next =
+            TvConnectionState(
+                status = status,
+                isConnected = isConnected,
+                certMismatchHost = certMismatchHost
+            )
         lastState = next
         mainHandler.post { listener.onStateChanged(next) }
     }
@@ -201,63 +207,66 @@ class LgWebOsRemoteClient(
         token: String?,
         useTls: Boolean,
         allowFallback: Boolean,
-        connectionId: Long,
+        connectionId: Long
     ) {
-        val url = buildLgRequestUrl(host, useTls) ?: run {
-            postState(status = "Invalid LG TV IP address", isConnected = false)
-            return
-        }
-        val request = runCatching { Request.Builder().url(url).build() }.getOrNull() ?: run {
-            postState(status = "Invalid LG TV IP address", isConnected = false)
-            return
-        }
+        val url =
+            buildLgRequestUrl(host, useTls) ?: run {
+                postState(status = "Invalid LG TV IP address", isConnected = false)
+                return
+            }
+        val request =
+            runCatching { Request.Builder().url(url).build() }.getOrNull() ?: run {
+                postState(status = "Invalid LG TV IP address", isConnected = false)
+                return
+            }
         val httpClient = if (useTls) lanTlsClient.clientForHost(host) else plainClient
-        val ws = httpClient.newWebSocket(
-            request,
-            object : WebSocketListener() {
-                override fun onOpen(webSocket: WebSocket, response: Response) {
-                    if (connectionId != activeConnectionId.get()) return
-                    postState(status = "Waiting for LG TV approval...", isConnected = true)
-                    webSocket.send(buildLgRegisterPayload(token))
-                }
-
-                override fun onMessage(webSocket: WebSocket, text: String) {
-                    if (connectionId != activeConnectionId.get()) return
-                    handleMessage(webSocket, host, useTls, text, connectionId)
-                }
-
-                override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                    if (connectionId != activeConnectionId.get()) return
-                    socket = null
-                    pointerSocket?.cancel()
-                    pointerSocket = null
-                    // A refused certificate is a decision for the user, not something to work
-                    // around by dropping to the unencrypted port.
-                    if (allowsPlainHttpFallback(allowFallback, useTls, lastState.certMismatchHost)) {
-                        openConnection(
-                            host = host,
-                            token = token,
-                            useTls = false,
-                            allowFallback = false,
-                            connectionId = connectionId,
-                        )
-                        return
+        val ws =
+            httpClient.newWebSocket(
+                request,
+                object : WebSocketListener() {
+                    override fun onOpen(webSocket: WebSocket, response: Response) {
+                        if (connectionId != activeConnectionId.get()) return
+                        postState(status = "Waiting for LG TV approval...", isConnected = true)
+                        webSocket.send(buildLgRegisterPayload(token))
                     }
-                    postState(
-                        status = connectionFailureMessage(lastState.certMismatchHost, t.message),
-                        isConnected = false,
-                    )
-                }
 
-                override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
-                    if (connectionId != activeConnectionId.get()) return
-                    socket = null
-                    pointerSocket?.cancel()
-                    pointerSocket = null
-                    postState(status = "Disconnected", isConnected = false)
+                    override fun onMessage(webSocket: WebSocket, text: String) {
+                        if (connectionId != activeConnectionId.get()) return
+                        handleMessage(webSocket, host, useTls, text, connectionId)
+                    }
+
+                    override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+                        if (connectionId != activeConnectionId.get()) return
+                        socket = null
+                        pointerSocket?.cancel()
+                        pointerSocket = null
+                        // A refused certificate is a decision for the user, not something to work
+                        // around by dropping to the unencrypted port.
+                        if (allowsPlainHttpFallback(allowFallback, useTls, lastState.certMismatchHost)) {
+                            openConnection(
+                                host = host,
+                                token = token,
+                                useTls = false,
+                                allowFallback = false,
+                                connectionId = connectionId
+                            )
+                            return
+                        }
+                        postState(
+                            status = connectionFailureMessage(lastState.certMismatchHost, t.message),
+                            isConnected = false
+                        )
+                    }
+
+                    override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+                        if (connectionId != activeConnectionId.get()) return
+                        socket = null
+                        pointerSocket?.cancel()
+                        pointerSocket = null
+                        postState(status = "Disconnected", isConnected = false)
+                    }
                 }
-            },
-        )
+            )
         if (connectionId == activeConnectionId.get()) {
             socket = ws
         } else {
@@ -270,7 +279,7 @@ class LgWebOsRemoteClient(
         host: String,
         useTls: Boolean,
         rawText: String,
-        connectionId: Long,
+        connectionId: Long
     ) {
         val json = runCatching { JSONObject(rawText) }.getOrNull() ?: return
         val id = json.optString("id")
@@ -305,11 +314,12 @@ class LgWebOsRemoteClient(
     }
 
     private fun requestPointerSocket(webSocket: WebSocket) {
-        val msg = JSONObject()
-            .put("id", POINTER_SOCKET_ID)
-            .put("type", "request")
-            .put("uri", "ssap://com.webos.service.networkinput/getPointerInputSocket")
-            .toString()
+        val msg =
+            JSONObject()
+                .put("id", POINTER_SOCKET_ID)
+                .put("type", "request")
+                .put("uri", "ssap://com.webos.service.networkinput/getPointerInputSocket")
+                .toString()
         webSocket.send(msg)
     }
 
@@ -317,30 +327,32 @@ class LgWebOsRemoteClient(
         val uriHost = runCatching { java.net.URI(socketPath).host }.getOrNull() ?: return
         if (!isLocalLanIp(uriHost)) return
         val request = runCatching { Request.Builder().url(socketPath).build() }.getOrNull() ?: return
-        val httpClient = if (useTls || socketPath.startsWith("wss://")) {
-            lanTlsClient.clientForHost(host)
-        } else {
-            plainClient
-        }
+        val httpClient =
+            if (useTls || socketPath.startsWith("wss://")) {
+                lanTlsClient.clientForHost(host)
+            } else {
+                plainClient
+            }
         val oldPointer = pointerSocket
         pointerSocket = null
         oldPointer?.cancel()
-        val ws = httpClient.newWebSocket(
-            request,
-            object : WebSocketListener() {
-                override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
-                    if ((connectionId == activeConnectionId.get()) && (pointerSocket === webSocket)) {
-                        pointerSocket = null
+        val ws =
+            httpClient.newWebSocket(
+                request,
+                object : WebSocketListener() {
+                    override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+                        if ((connectionId == activeConnectionId.get()) && (pointerSocket === webSocket)) {
+                            pointerSocket = null
+                        }
                     }
-                }
 
-                override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                    if ((connectionId == activeConnectionId.get()) && (pointerSocket === webSocket)) {
-                        pointerSocket = null
+                    override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+                        if ((connectionId == activeConnectionId.get()) && (pointerSocket === webSocket)) {
+                            pointerSocket = null
+                        }
                     }
                 }
-            },
-        )
+            )
         if (connectionId == activeConnectionId.get()) {
             pointerSocket = ws
         } else {
@@ -357,12 +369,13 @@ class LgWebOsRemoteClient(
         when (val cmd = key.toLgCommand(isMuted)) {
             is LgKeyCommand.Ssap -> {
                 if (key == RemoteKey.MUTE) isMuted = !isMuted
-                val msg = JSONObject()
-                    .put("id", "req_${nextRequestId.incrementAndGet()}")
-                    .put("type", "request")
-                    .put("uri", cmd.uri)
-                    .apply { cmd.payload?.let { put("payload", it) } }
-                    .toString()
+                val msg =
+                    JSONObject()
+                        .put("id", "req_${nextRequestId.incrementAndGet()}")
+                        .put("type", "request")
+                        .put("uri", cmd.uri)
+                        .apply { cmd.payload?.let { put("payload", it) } }
+                        .toString()
                 if (!mainSocket.send(msg)) {
                     postState(status = "Not connected", isConnected = false)
                 }
@@ -389,12 +402,13 @@ class LgWebOsRemoteClient(
             postState(status = "${app.label} not supported on ${brand.displayName}")
             return
         }
-        val msg = JSONObject()
-            .put("id", "req_${nextRequestId.incrementAndGet()}")
-            .put("type", "request")
-            .put("uri", "ssap://system.launcher/launch")
-            .put("payload", JSONObject().put("id", appId))
-            .toString()
+        val msg =
+            JSONObject()
+                .put("id", "req_${nextRequestId.incrementAndGet()}")
+                .put("type", "request")
+                .put("uri", "ssap://system.launcher/launch")
+                .put("payload", JSONObject().put("id", appId))
+                .toString()
         if (!mainSocket.send(msg)) {
             postState(status = "Not connected", isConnected = false)
         }

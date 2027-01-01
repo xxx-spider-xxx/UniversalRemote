@@ -16,20 +16,19 @@ import com.example.universalremote.ui.RemoteScreen
 import com.example.universalremote.ui.theme.UniversalRemoteTheme
 
 class MainActivity : ComponentActivity() {
-
     private val viewModel: RemoteViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
         )
         setContent {
             UniversalRemoteTheme(darkTheme = true) {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
-                    containerColor = RemoteBackground,
+                    containerColor = RemoteBackground
                 ) { innerPadding ->
                     RemoteScreen(
                         brand = viewModel.selectedBrand,
@@ -67,7 +66,7 @@ class MainActivity : ComponentActivity() {
                         onAppLaunch = viewModel::launchApp,
                         onSendText = viewModel::sendText,
                         onRetrustTv = viewModel::retrustTv,
-                        modifier = Modifier.padding(innerPadding),
+                        modifier = Modifier.padding(innerPadding)
                     )
                 }
             }

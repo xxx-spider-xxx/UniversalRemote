@@ -7,7 +7,6 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class LgWebOsRemoteClientTest {
-
     @Test
     fun buildLgRequestUrl_onlyAllowsLocalLanIps() {
         assertEquals("wss://192.168.1.60:3001", buildLgRequestUrl("192.168.1.60", useTls = true))
@@ -26,19 +25,19 @@ class LgWebOsRemoteClientTest {
     fun remoteKeysMapToExpectedLgCommands() {
         assertEquals(
             LgKeyCommand.Ssap("ssap://audio/volumeUp"),
-            RemoteKey.VOLUME_UP.toLgCommand(muted = false),
+            RemoteKey.VOLUME_UP.toLgCommand(muted = false)
         )
         assertEquals(
             LgKeyCommand.Ssap("ssap://system/turnOff"),
-            RemoteKey.POWER.toLgCommand(muted = false),
+            RemoteKey.POWER.toLgCommand(muted = false)
         )
         assertEquals(
             LgKeyCommand.PointerButton("HOME"),
-            RemoteKey.HOME.toLgCommand(muted = false),
+            RemoteKey.HOME.toLgCommand(muted = false)
         )
         assertEquals(
             LgKeyCommand.PointerButton("ENTER"),
-            RemoteKey.OK.toLgCommand(muted = false),
+            RemoteKey.OK.toLgCommand(muted = false)
         )
     }
 

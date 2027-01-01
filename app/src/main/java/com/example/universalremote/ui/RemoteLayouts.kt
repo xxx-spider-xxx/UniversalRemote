@@ -54,7 +54,7 @@ private enum class ChevronDirection(val label: String) {
     UP("Up"),
     DOWN("Down"),
     LEFT("Left"),
-    RIGHT("Right"),
+    RIGHT("Right")
 }
 
 @Composable
@@ -62,7 +62,7 @@ fun RemoteBody(
     style: RemoteStyle,
     onKeyPress: (RemoteKey) -> Unit,
     onAppLaunch: (TvApp) -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val haptics = LocalHapticFeedback.current
     val press: (RemoteKey) -> Unit = { key ->
@@ -87,16 +87,16 @@ fun RemoteBody(
 private fun ClassicRemoteLayout(
     onKeyPress: (RemoteKey) -> Unit,
     onAppLaunch: (TvApp) -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             KeyButton(RemoteKey.POWER.label, Color(0xFFB3261E), Modifier.weight(1f)) {
                 onKeyPress(RemoteKey.POWER)
@@ -108,7 +108,7 @@ private fun ClassicRemoteLayout(
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             ChevronButton(ChevronDirection.UP, Color(0xFF252C37), Modifier.size(width = 104.dp, height = 58.dp)) {
                 onKeyPress(RemoteKey.UP)
@@ -131,7 +131,7 @@ private fun ClassicRemoteLayout(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             KeyButton(RemoteKey.BACK.label, Color(0xFF2B3340), Modifier.weight(1f)) {
                 onKeyPress(RemoteKey.BACK)
@@ -143,11 +143,11 @@ private fun ClassicRemoteLayout(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 KeyButton(RemoteKey.VOLUME_UP.label, Color(0xFF252C37), Modifier.fillMaxWidth()) {
                     onKeyPress(RemoteKey.VOLUME_UP)
@@ -158,7 +158,7 @@ private fun ClassicRemoteLayout(
             }
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 KeyButton(RemoteKey.CHANNEL_UP.label, Color(0xFF252C37), Modifier.fillMaxWidth()) {
                     onKeyPress(RemoteKey.CHANNEL_UP)
@@ -177,30 +177,36 @@ private fun ClassicRemoteLayout(
 private fun SamsungSlimRemoteLayout(
     onKeyPress: (RemoteKey) -> Unit,
     onAppLaunch: (TvApp) -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier
+        modifier =
+        modifier
             .widthIn(max = 290.dp)
             .fillMaxWidth(),
         shape = RoundedCornerShape(36.dp),
         color = Color(0xFF151920),
-        border = BorderStroke(1.dp, Color(0xFF2D3542)),
+        border = BorderStroke(1.dp, Color(0xFF2D3542))
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 22.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 PowerButton(Color(0xFFC62828), Modifier.size(52.dp)) {
                     onKeyPress(RemoteKey.POWER)
                 }
-                KeyButton("Mute", Color(0xFF252B36), Modifier.size(width = 76.dp, height = 48.dp), RoundedCornerShape(24.dp)) {
+                KeyButton(
+                    "Mute",
+                    Color(0xFF252B36),
+                    Modifier.size(width = 76.dp, height = 48.dp),
+                    RoundedCornerShape(24.dp)
+                ) {
                     onKeyPress(RemoteKey.MUTE)
                 }
             }
@@ -208,45 +214,55 @@ private fun SamsungSlimRemoteLayout(
             CircularDPad(
                 ringColor = Color(0xFF232933),
                 okColor = Color(0xFF343D4C),
-                onKeyPress = onKeyPress,
+                onKeyPress = onKeyPress
             )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                KeyButton("Back", Color(0xFF232933), Modifier.size(width = 88.dp, height = 48.dp), RoundedCornerShape(24.dp)) {
+                KeyButton(
+                    "Back",
+                    Color(0xFF232933),
+                    Modifier.size(width = 88.dp, height = 48.dp),
+                    RoundedCornerShape(24.dp)
+                ) {
                     onKeyPress(RemoteKey.BACK)
                 }
-                KeyButton("Home", Color(0xFF232933), Modifier.size(width = 88.dp, height = 48.dp), RoundedCornerShape(24.dp)) {
+                KeyButton(
+                    "Home",
+                    Color(0xFF232933),
+                    Modifier.size(width = 88.dp, height = 48.dp),
+                    RoundedCornerShape(24.dp)
+                ) {
                     onKeyPress(RemoteKey.HOME)
                 }
             }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                horizontalArrangement = Arrangement.SpaceEvenly
             ) {
                 VerticalRocker(
                     label = "VOL",
                     containerColor = Color(0xFF232933),
                     upDescription = "Volume up",
                     downDescription = "Volume down",
-                    onUp = { onKeyPress(RemoteKey.VOLUME_UP) },
+                    onUp = { onKeyPress(RemoteKey.VOLUME_UP) }
                 ) { onKeyPress(RemoteKey.VOLUME_DOWN) }
                 VerticalRocker(
                     label = "CH",
                     containerColor = Color(0xFF232933),
                     upDescription = "Channel up",
                     downDescription = "Channel down",
-                    onUp = { onKeyPress(RemoteKey.CHANNEL_UP) },
+                    onUp = { onKeyPress(RemoteKey.CHANNEL_UP) }
                 ) { onKeyPress(RemoteKey.CHANNEL_DOWN) }
             }
 
             AppShortcutsGrid(
                 onAppLaunch = onAppLaunch,
                 buttonColor = Color(0xFF232933),
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(10.dp)
             )
         }
     }
@@ -256,25 +272,26 @@ private fun SamsungSlimRemoteLayout(
 private fun RokuCompactRemoteLayout(
     onKeyPress: (RemoteKey) -> Unit,
     onAppLaunch: (TvApp) -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier
+        modifier =
+        modifier
             .widthIn(max = 300.dp)
             .fillMaxWidth(),
         shape = RoundedCornerShape(42.dp),
         color = Color(0xFF1F162E),
-        border = BorderStroke(1.5.dp, Color(0xFF5D3A9B)),
+        border = BorderStroke(1.5.dp, Color(0xFF5D3A9B))
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 22.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 PowerButton(Color(0xFFB3261E), Modifier.size(50.dp)) {
                     onKeyPress(RemoteKey.POWER)
@@ -284,44 +301,59 @@ private fun RokuCompactRemoteLayout(
                     color = Color(0xFFCBB2F6),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.5.sp,
+                    letterSpacing = 1.5.sp
                 )
-                KeyButton("Mute", Color(0xFF3E2866), Modifier.size(width = 72.dp, height = 48.dp), RoundedCornerShape(24.dp)) {
+                KeyButton(
+                    "Mute",
+                    Color(0xFF3E2866),
+                    Modifier.size(width = 72.dp, height = 48.dp),
+                    RoundedCornerShape(24.dp)
+                ) {
                     onKeyPress(RemoteKey.MUTE)
                 }
             }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                KeyButton("Back", Color(0xFF362259), Modifier.size(width = 104.dp, height = 48.dp), RoundedCornerShape(24.dp)) {
+                KeyButton(
+                    "Back",
+                    Color(0xFF362259),
+                    Modifier.size(width = 104.dp, height = 48.dp),
+                    RoundedCornerShape(24.dp)
+                ) {
                     onKeyPress(RemoteKey.BACK)
                 }
-                KeyButton("Home", Color(0xFF362259), Modifier.size(width = 104.dp, height = 48.dp), RoundedCornerShape(24.dp)) {
+                KeyButton(
+                    "Home",
+                    Color(0xFF362259),
+                    Modifier.size(width = 104.dp, height = 48.dp),
+                    RoundedCornerShape(24.dp)
+                ) {
                     onKeyPress(RemoteKey.HOME)
                 }
             }
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 ChevronButton(
                     ChevronDirection.UP,
                     Color(0xFF6B39B8),
                     Modifier.size(width = 66.dp, height = 62.dp),
-                    RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 8.dp, bottomEnd = 8.dp),
+                    RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
                 ) { onKeyPress(RemoteKey.UP) }
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     ChevronButton(
                         ChevronDirection.LEFT,
                         Color(0xFF6B39B8),
                         Modifier.size(width = 66.dp, height = 62.dp),
-                        RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp, topEnd = 8.dp, bottomEnd = 8.dp),
+                        RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp, topEnd = 8.dp, bottomEnd = 8.dp)
                     ) { onKeyPress(RemoteKey.LEFT) }
                     KeyButton("OK", Color(0xFF834EE0), Modifier.size(62.dp), CircleShape) {
                         onKeyPress(RemoteKey.OK)
@@ -330,20 +362,20 @@ private fun RokuCompactRemoteLayout(
                         ChevronDirection.RIGHT,
                         Color(0xFF6B39B8),
                         Modifier.size(width = 66.dp, height = 62.dp),
-                        RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp, topStart = 8.dp, bottomStart = 8.dp),
+                        RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp, topStart = 8.dp, bottomStart = 8.dp)
                     ) { onKeyPress(RemoteKey.RIGHT) }
                 }
                 ChevronButton(
                     ChevronDirection.DOWN,
                     Color(0xFF6B39B8),
                     Modifier.size(width = 66.dp, height = 62.dp),
-                    RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp, topStart = 8.dp, topEnd = 8.dp),
+                    RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp, topStart = 8.dp, topEnd = 8.dp)
                 ) { onKeyPress(RemoteKey.DOWN) }
             }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 KeyButton("Vol −", Color(0xFF362259), Modifier.weight(1f), RoundedCornerShape(24.dp)) {
                     onKeyPress(RemoteKey.VOLUME_DOWN)
@@ -355,7 +387,7 @@ private fun RokuCompactRemoteLayout(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 KeyButton("Ch −", Color(0xFF2D1C4A), Modifier.weight(1f), RoundedCornerShape(24.dp)) {
                     onKeyPress(RemoteKey.CHANNEL_DOWN)
@@ -368,7 +400,7 @@ private fun RokuCompactRemoteLayout(
             AppShortcutsGrid(
                 onAppLaunch = onAppLaunch,
                 buttonColor = Color(0xFF332054),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(14.dp)
             )
         }
     }
@@ -378,30 +410,36 @@ private fun RokuCompactRemoteLayout(
 private fun LgSleekRemoteLayout(
     onKeyPress: (RemoteKey) -> Unit,
     onAppLaunch: (TvApp) -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier
+        modifier =
+        modifier
             .widthIn(max = 296.dp)
             .fillMaxWidth(),
         shape = RoundedCornerShape(48.dp),
         color = Color(0xFF1A1E24),
-        border = BorderStroke(1.dp, Color(0xFF3D4552)),
+        border = BorderStroke(1.dp, Color(0xFF3D4552))
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 22.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 PowerButton(Color(0xFFD32F2F), Modifier.size(50.dp)) {
                     onKeyPress(RemoteKey.POWER)
                 }
-                KeyButton("Mute", Color(0xFF2A313C), Modifier.size(width = 76.dp, height = 48.dp), RoundedCornerShape(24.dp)) {
+                KeyButton(
+                    "Mute",
+                    Color(0xFF2A313C),
+                    Modifier.size(width = 76.dp, height = 48.dp),
+                    RoundedCornerShape(24.dp)
+                ) {
                     onKeyPress(RemoteKey.MUTE)
                 }
             }
@@ -409,23 +447,33 @@ private fun LgSleekRemoteLayout(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 VerticalRocker(
                     label = "VOL",
                     containerColor = Color(0xFF2A313C),
                     upDescription = "Volume up",
                     downDescription = "Volume down",
-                    onUp = { onKeyPress(RemoteKey.VOLUME_UP) },
+                    onUp = { onKeyPress(RemoteKey.VOLUME_UP) }
                 ) { onKeyPress(RemoteKey.VOLUME_DOWN) }
                 Column(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    KeyButton("Home", Color(0xFF2A313C), Modifier.size(width = 74.dp, height = 48.dp), RoundedCornerShape(16.dp)) {
+                    KeyButton(
+                        "Home",
+                        Color(0xFF2A313C),
+                        Modifier.size(width = 74.dp, height = 48.dp),
+                        RoundedCornerShape(16.dp)
+                    ) {
                         onKeyPress(RemoteKey.HOME)
                     }
-                    KeyButton("Back", Color(0xFF2A313C), Modifier.size(width = 74.dp, height = 48.dp), RoundedCornerShape(16.dp)) {
+                    KeyButton(
+                        "Back",
+                        Color(0xFF2A313C),
+                        Modifier.size(width = 74.dp, height = 48.dp),
+                        RoundedCornerShape(16.dp)
+                    ) {
                         onKeyPress(RemoteKey.BACK)
                     }
                 }
@@ -434,7 +482,7 @@ private fun LgSleekRemoteLayout(
                     containerColor = Color(0xFF2A313C),
                     upDescription = "Channel up",
                     downDescription = "Channel down",
-                    onUp = { onKeyPress(RemoteKey.CHANNEL_UP) },
+                    onUp = { onKeyPress(RemoteKey.CHANNEL_UP) }
                 ) { onKeyPress(RemoteKey.CHANNEL_DOWN) }
             }
 
@@ -442,13 +490,13 @@ private fun LgSleekRemoteLayout(
                 ringColor = Color(0xFF282F3A),
                 okColor = Color(0xFFAD1457),
                 ringSize = 204.dp,
-                onKeyPress = onKeyPress,
+                onKeyPress = onKeyPress
             )
 
             AppShortcutsGrid(
                 onAppLaunch = onAppLaunch,
                 buttonColor = Color(0xFF282F3A),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(12.dp)
             )
         }
     }
@@ -458,20 +506,21 @@ private fun LgSleekRemoteLayout(
 private fun AndroidTvPillRemoteLayout(
     onKeyPress: (RemoteKey) -> Unit,
     onAppLaunch: (TvApp) -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier
+        modifier =
+        modifier
             .widthIn(max = 286.dp)
             .fillMaxWidth(),
         shape = RoundedCornerShape(60.dp),
         color = Color(0xFFE9ECF1),
-        border = BorderStroke(1.5.dp, Color(0xFFCFD6E2)),
+        border = BorderStroke(1.5.dp, Color(0xFFCFD6E2))
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 22.dp, vertical = 26.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             CircularDPad(
                 ringColor = Color(0xFFF7F9FC),
@@ -479,12 +528,12 @@ private fun AndroidTvPillRemoteLayout(
                 ringSize = 192.dp,
                 contentColor = Color(0xFF1E242E),
                 borderColor = Color(0xFFCDD5E1),
-                onKeyPress = onKeyPress,
+                onKeyPress = onKeyPress
             )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                horizontalArrangement = Arrangement.SpaceEvenly
             ) {
                 LightKeyButton("Back", Modifier.size(width = 86.dp, height = 48.dp), CircleShape) {
                     onKeyPress(RemoteKey.BACK)
@@ -497,7 +546,7 @@ private fun AndroidTvPillRemoteLayout(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 PowerButton(Color(0xFFC62828), Modifier.size(50.dp)) {
                     onKeyPress(RemoteKey.POWER)
@@ -509,19 +558,19 @@ private fun AndroidTvPillRemoteLayout(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                horizontalArrangement = Arrangement.SpaceEvenly
             ) {
                 LightVerticalRocker(
                     label = "VOL",
                     upDescription = "Volume up",
                     downDescription = "Volume down",
-                    onUp = { onKeyPress(RemoteKey.VOLUME_UP) },
+                    onUp = { onKeyPress(RemoteKey.VOLUME_UP) }
                 ) { onKeyPress(RemoteKey.VOLUME_DOWN) }
                 LightVerticalRocker(
                     label = "CH",
                     upDescription = "Channel up",
                     downDescription = "Channel down",
-                    onUp = { onKeyPress(RemoteKey.CHANNEL_UP) },
+                    onUp = { onKeyPress(RemoteKey.CHANNEL_UP) }
                 ) { onKeyPress(RemoteKey.CHANNEL_DOWN) }
             }
 
@@ -529,7 +578,7 @@ private fun AndroidTvPillRemoteLayout(
                 onAppLaunch = onAppLaunch,
                 buttonColor = Color(0xFFFFFFFF),
                 shape = RoundedCornerShape(14.dp),
-                isLightSurface = true,
+                isLightSurface = true
             )
         }
     }
@@ -542,61 +591,66 @@ private fun CircularDPad(
     ringSize: Dp = 196.dp,
     contentColor: Color = Color.White,
     borderColor: Color = Color(0xFF3E4858),
-    onKeyPress: (RemoteKey) -> Unit,
+    onKeyPress: (RemoteKey) -> Unit
 ) {
     Box(
-        modifier = Modifier
+        modifier =
+        Modifier
             .size(ringSize)
             .background(ringColor, CircleShape)
             .border(1.dp, borderColor, CircleShape),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.Center
     ) {
         ChevronButton(
             direction = ChevronDirection.UP,
             containerColor = Color.Transparent,
             contentColor = contentColor,
-            modifier = Modifier
+            modifier =
+            Modifier
                 .align(Alignment.TopCenter)
                 .padding(top = 6.dp)
                 .size(width = 72.dp, height = 52.dp),
-            shape = CircleShape,
+            shape = CircleShape
         ) { onKeyPress(RemoteKey.UP) }
         ChevronButton(
             direction = ChevronDirection.DOWN,
             containerColor = Color.Transparent,
             contentColor = contentColor,
-            modifier = Modifier
+            modifier =
+            Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 6.dp)
                 .size(width = 72.dp, height = 52.dp),
-            shape = CircleShape,
+            shape = CircleShape
         ) { onKeyPress(RemoteKey.DOWN) }
         ChevronButton(
             direction = ChevronDirection.LEFT,
             containerColor = Color.Transparent,
             contentColor = contentColor,
-            modifier = Modifier
+            modifier =
+            Modifier
                 .align(Alignment.CenterStart)
                 .padding(start = 6.dp)
                 .size(width = 52.dp, height = 72.dp),
-            shape = CircleShape,
+            shape = CircleShape
         ) { onKeyPress(RemoteKey.LEFT) }
         ChevronButton(
             direction = ChevronDirection.RIGHT,
             containerColor = Color.Transparent,
             contentColor = contentColor,
-            modifier = Modifier
+            modifier =
+            Modifier
                 .align(Alignment.CenterEnd)
                 .padding(end = 6.dp)
                 .size(width = 52.dp, height = 72.dp),
-            shape = CircleShape,
+            shape = CircleShape
         ) { onKeyPress(RemoteKey.RIGHT) }
         KeyButton(
             label = "OK",
             containerColor = okColor,
             contentColor = contentColor,
             modifier = Modifier.size(68.dp),
-            shape = CircleShape,
+            shape = CircleShape
         ) { onKeyPress(RemoteKey.OK) }
     }
 }
@@ -608,33 +662,36 @@ private fun VerticalRocker(
     upDescription: String,
     downDescription: String,
     onUp: () -> Unit,
-    onDown: () -> Unit,
+    onDown: () -> Unit
 ) {
     Column(
-        modifier = Modifier
+        modifier =
+        Modifier
             .background(containerColor, RoundedCornerShape(28.dp))
             .padding(vertical = 4.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         KeyButton(
             label = "+",
             containerColor = Color.Transparent,
-            modifier = Modifier
+            modifier =
+            Modifier
                 .size(width = 62.dp, height = 48.dp)
                 .semantics { contentDescription = upDescription },
             shape = CircleShape,
-            onClick = onUp,
+            onClick = onUp
         )
         Text(text = label, color = Color(0xFFB0BAC9), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         KeyButton(
             label = "−",
             containerColor = Color.Transparent,
-            modifier = Modifier
+            modifier =
+            Modifier
                 .size(width = 62.dp, height = 48.dp)
                 .semantics { contentDescription = downDescription },
             shape = CircleShape,
-            onClick = onDown,
+            onClick = onDown
         )
     }
 }
@@ -645,36 +702,39 @@ private fun LightVerticalRocker(
     upDescription: String,
     downDescription: String,
     onUp: () -> Unit,
-    onDown: () -> Unit,
+    onDown: () -> Unit
 ) {
     Column(
-        modifier = Modifier
+        modifier =
+        Modifier
             .background(Color(0xFFFFFFFF), RoundedCornerShape(28.dp))
             .border(1.dp, Color(0xFFD5DCE8), RoundedCornerShape(28.dp))
             .padding(vertical = 4.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         KeyButton(
             label = "+",
             containerColor = Color.Transparent,
-            modifier = Modifier
+            modifier =
+            Modifier
                 .size(width = 62.dp, height = 48.dp)
                 .semantics { contentDescription = upDescription },
             shape = CircleShape,
             contentColor = Color(0xFF1E242E),
-            onClick = onUp,
+            onClick = onUp
         )
         Text(text = label, color = Color(0xFF4B5565), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         KeyButton(
             label = "−",
             containerColor = Color.Transparent,
-            modifier = Modifier
+            modifier =
+            Modifier
                 .size(width = 62.dp, height = 48.dp)
                 .semantics { contentDescription = downDescription },
             shape = CircleShape,
             contentColor = Color(0xFF1E242E),
-            onClick = onDown,
+            onClick = onDown
         )
     }
 }
@@ -686,82 +746,83 @@ private fun ChevronButton(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(14.dp),
     contentColor: Color = Color.White,
-    onClick: () -> Unit,
+    onClick: () -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (pressed) 0.94f else 1f,
-        label = "chevronPressScale",
+        label = "chevronPressScale"
     )
     Button(
         onClick = onClick,
         interactionSource = interactionSource,
-        modifier = modifier
+        modifier =
+        modifier
             .semantics { contentDescription = direction.label }
             .scale(scale),
         shape = shape,
         contentPadding = PaddingValues(0.dp),
-        colors = ButtonDefaults.buttonColors(
+        colors =
+        ButtonDefaults.buttonColors(
             containerColor = containerColor,
-            contentColor = contentColor,
-        ),
+            contentColor = contentColor
+        )
     ) {
         Canvas(modifier = Modifier.size(16.dp)) {
             val w = size.width
             val h = size.height
-            val path = Path().apply {
-                when (direction) {
-                    ChevronDirection.UP -> {
-                        moveTo(w * 0.15f, h * 0.68f)
-                        lineTo(w * 0.50f, h * 0.30f)
-                        lineTo(w * 0.85f, h * 0.68f)
-                    }
-                    ChevronDirection.DOWN -> {
-                        moveTo(w * 0.15f, h * 0.32f)
-                        lineTo(w * 0.50f, h * 0.70f)
-                        lineTo(w * 0.85f, h * 0.32f)
-                    }
-                    ChevronDirection.LEFT -> {
-                        moveTo(w * 0.68f, h * 0.15f)
-                        lineTo(w * 0.30f, h * 0.50f)
-                        lineTo(w * 0.68f, h * 0.85f)
-                    }
-                    ChevronDirection.RIGHT -> {
-                        moveTo(w * 0.32f, h * 0.15f)
-                        lineTo(w * 0.70f, h * 0.50f)
-                        lineTo(w * 0.32f, h * 0.85f)
+            val path =
+                Path().apply {
+                    when (direction) {
+                        ChevronDirection.UP -> {
+                            moveTo(w * 0.15f, h * 0.68f)
+                            lineTo(w * 0.50f, h * 0.30f)
+                            lineTo(w * 0.85f, h * 0.68f)
+                        }
+                        ChevronDirection.DOWN -> {
+                            moveTo(w * 0.15f, h * 0.32f)
+                            lineTo(w * 0.50f, h * 0.70f)
+                            lineTo(w * 0.85f, h * 0.32f)
+                        }
+                        ChevronDirection.LEFT -> {
+                            moveTo(w * 0.68f, h * 0.15f)
+                            lineTo(w * 0.30f, h * 0.50f)
+                            lineTo(w * 0.68f, h * 0.85f)
+                        }
+                        ChevronDirection.RIGHT -> {
+                            moveTo(w * 0.32f, h * 0.15f)
+                            lineTo(w * 0.70f, h * 0.50f)
+                            lineTo(w * 0.32f, h * 0.85f)
+                        }
                     }
                 }
-            }
             drawPath(
                 path = path,
                 color = contentColor,
-                style = Stroke(
+                style =
+                Stroke(
                     width = 2.6.dp.toPx(),
                     cap = StrokeCap.Round,
-                    join = StrokeJoin.Round,
-                ),
+                    join = StrokeJoin.Round
+                )
             )
         }
     }
 }
 
 @Composable
-private fun PowerButton(
-    containerColor: Color,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
+private fun PowerButton(containerColor: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Button(
         onClick = onClick,
         modifier = modifier.semantics { contentDescription = "Power" },
         shape = CircleShape,
         contentPadding = PaddingValues(0.dp),
-        colors = ButtonDefaults.buttonColors(
+        colors =
+        ButtonDefaults.buttonColors(
             containerColor = containerColor,
-            contentColor = Color.White,
-        ),
+            contentColor = Color.White
+        )
     ) {
         Canvas(modifier = Modifier.size(20.dp)) {
             val strokeWidth = 2.4.dp.toPx()
@@ -773,14 +834,14 @@ private fun PowerButton(
                 useCenter = false,
                 topLeft = Offset(inset, inset + 1.dp.toPx()),
                 size = Size(size.width - strokeWidth, size.height - strokeWidth),
-                style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
+                style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
             )
             drawLine(
                 color = Color.White,
                 start = Offset(size.width / 2f, inset),
                 end = Offset(size.width / 2f, size.height / 2f),
                 strokeWidth = strokeWidth,
-                cap = StrokeCap.Round,
+                cap = StrokeCap.Round
             )
         }
     }
@@ -791,7 +852,7 @@ private fun LightKeyButton(
     label: String,
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(14.dp),
-    onClick: () -> Unit,
+    onClick: () -> Unit
 ) {
     KeyButton(
         label = label,
@@ -800,7 +861,7 @@ private fun LightKeyButton(
         shape = shape,
         contentColor = Color(0xFF1E242E),
         border = BorderStroke(1.dp, Color(0xFFD5DCE8)),
-        onClick = onClick,
+        onClick = onClick
     )
 }
 
@@ -812,27 +873,29 @@ private fun KeyButton(
     shape: Shape = RoundedCornerShape(14.dp),
     contentColor: Color = Color.White,
     border: BorderStroke? = null,
-    onClick: () -> Unit,
+    onClick: () -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (pressed) 0.94f else 1f,
-        label = "keyPressScale",
+        label = "keyPressScale"
     )
     Button(
         onClick = onClick,
         interactionSource = interactionSource,
-        modifier = modifier
+        modifier =
+        modifier
             .height(54.dp)
             .scale(scale),
         shape = shape,
         border = border,
         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-        colors = ButtonDefaults.buttonColors(
+        colors =
+        ButtonDefaults.buttonColors(
             containerColor = containerColor,
-            contentColor = contentColor,
-        ),
+            contentColor = contentColor
+        )
     ) {
         Text(text = label, fontSize = 15.sp, fontWeight = FontWeight.Medium)
     }
@@ -843,7 +906,7 @@ private fun AppShortcutsGrid(
     onAppLaunch: (TvApp) -> Unit,
     buttonColor: Color,
     shape: Shape = RoundedCornerShape(12.dp),
-    isLightSurface: Boolean = false,
+    isLightSurface: Boolean = false
 ) {
     val netflixColor = if (isLightSurface) Color(0xFFB8121B) else Color(0xFFFF5259)
     val youtubeColor = if (isLightSurface) Color(0xFFC62828) else Color(0xFFFF6B6B)
@@ -853,21 +916,37 @@ private fun AppShortcutsGrid(
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             AppShortcutButton(TvApp.NETFLIX, netflixColor, buttonColor, shape, border, Modifier.weight(1f), onAppLaunch)
             AppShortcutButton(TvApp.YOUTUBE, youtubeColor, buttonColor, shape, border, Modifier.weight(1f), onAppLaunch)
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            AppShortcutButton(TvApp.PRIME_VIDEO, primeColor, buttonColor, shape, border, Modifier.weight(1f), onAppLaunch)
-            AppShortcutButton(TvApp.DISNEY_PLUS, disneyColor, buttonColor, shape, border, Modifier.weight(1f), onAppLaunch)
+            AppShortcutButton(
+                TvApp.PRIME_VIDEO,
+                primeColor,
+                buttonColor,
+                shape,
+                border,
+                Modifier.weight(1f),
+                onAppLaunch
+            )
+            AppShortcutButton(
+                TvApp.DISNEY_PLUS,
+                disneyColor,
+                buttonColor,
+                shape,
+                border,
+                Modifier.weight(1f),
+                onAppLaunch
+            )
         }
     }
 }
@@ -880,7 +959,7 @@ private fun AppShortcutButton(
     shape: Shape,
     border: BorderStroke?,
     modifier: Modifier = Modifier,
-    onClick: (TvApp) -> Unit,
+    onClick: (TvApp) -> Unit
 ) {
     Button(
         onClick = { onClick(app) },
@@ -888,16 +967,17 @@ private fun AppShortcutButton(
         shape = shape,
         border = border,
         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-        colors = ButtonDefaults.buttonColors(
+        colors =
+        ButtonDefaults.buttonColors(
             containerColor = containerColor,
-            contentColor = accentColor,
-        ),
+            contentColor = accentColor
+        )
     ) {
         Text(
             text = app.label,
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
-            maxLines = 1,
+            maxLines = 1
         )
     }
 }

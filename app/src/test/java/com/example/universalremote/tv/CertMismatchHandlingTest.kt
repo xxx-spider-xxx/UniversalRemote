@@ -10,7 +10,7 @@ class CertMismatchHandlingTest {
     fun certMismatchStatus_namesTheHostAndAsksForReTrust() {
         assertEquals(
             "Certificate for 192.168.1.50 changed — re-trust this TV to continue",
-            certMismatchStatus("192.168.1.50"),
+            certMismatchStatus("192.168.1.50")
         )
     }
 
@@ -18,7 +18,7 @@ class CertMismatchHandlingTest {
     fun connectionFailureMessage_prefersMismatchOverTransportError() {
         assertEquals(
             certMismatchStatus("192.168.1.50"),
-            connectionFailureMessage("192.168.1.50", "Certificate for 192.168.1.50 changed"),
+            connectionFailureMessage("192.168.1.50", "Certificate for 192.168.1.50 changed")
         )
     }
 

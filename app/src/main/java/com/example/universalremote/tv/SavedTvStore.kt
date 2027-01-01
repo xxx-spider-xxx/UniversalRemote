@@ -20,9 +20,10 @@ class SavedTvStore(context: Context) {
                 val item = array.optJSONObject(index) ?: return@mapNotNull null
                 val host = normalizeHost(item.optString("host"))
                 if (host.isNullOrBlank()) return@mapNotNull null
-                val brand = runCatching {
-                    TvBrand.valueOf(item.optString("brand", TvBrand.SAMSUNG.name))
-                }.getOrDefault(TvBrand.SAMSUNG)
+                val brand =
+                    runCatching {
+                        TvBrand.valueOf(item.optString("brand", TvBrand.SAMSUNG.name))
+                    }.getOrDefault(TvBrand.SAMSUNG)
                 val mac = item.optString("mac").takeIf { it.isNotBlank() }
                 val style = item.optString("style").takeIf { it.isNotBlank() }
                 SavedTv(
@@ -30,7 +31,7 @@ class SavedTvStore(context: Context) {
                     host = host,
                     brand = brand,
                     macAddress = mac,
-                    style = style,
+                    style = style
                 )
             }
         }.getOrDefault(emptyList())
@@ -45,11 +46,12 @@ class SavedTvStore(context: Context) {
         savedTvs().forEach { merged[it.key] = it }
         tvs.forEach {
             val existing = merged[it.key]
-            merged[it.key] = it.copy(
-                macAddress = it.macAddress ?: existing?.macAddress,
-                // Remembering a TV from a scan must not erase the look the user chose for it.
-                style = it.style ?: existing?.style,
-            )
+            merged[it.key] =
+                it.copy(
+                    macAddress = it.macAddress ?: existing?.macAddress,
+                    // Remembering a TV from a scan must not erase the look the user chose for it.
+                    style = it.style ?: existing?.style
+                )
         }
 
         val array = JSONArray()
@@ -60,7 +62,7 @@ class SavedTvStore(context: Context) {
                     .put("host", tv.host)
                     .put("brand", tv.brand.name)
                     .put("mac", tv.macAddress.orEmpty())
-                    .put("style", tv.style.orEmpty()),
+                    .put("style", tv.style.orEmpty())
             )
         }
         prefs.edit().putString(KEY_TVS, array.toString()).apply()
@@ -73,9 +75,9 @@ class SavedTvStore(context: Context) {
                     name = tv.name,
                     host = tv.host,
                     brand = tv.brand,
-                    macAddress = tv.macAddress,
-                ),
-            ),
+                    macAddress = tv.macAddress
+                )
+            )
         )
     }
 
@@ -119,9 +121,9 @@ data class SavedTv(
     val host: String,
     val brand: TvBrand,
     val macAddress: String? = null,
-    val style: String? = null,
+    val style: String? = null
 ) {
-    val key: String get() = "${brand.name}:${host}"
+    val key: String get() = "${brand.name}:$host"
 
     fun toDiscoveredTv(): DiscoveredTv = DiscoveredTv(name = name, host = host, brand = brand, macAddress = macAddress)
 }

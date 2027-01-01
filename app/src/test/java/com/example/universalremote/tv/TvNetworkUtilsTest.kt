@@ -7,7 +7,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TvNetworkUtilsTest {
-
     @Test
     fun normalizeHost_acceptsValidHostsAndStripsBrackets() {
         assertEquals("192.168.1.50", normalizeHost("  192.168.1.50  "))

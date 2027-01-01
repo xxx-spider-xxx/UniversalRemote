@@ -2,17 +2,16 @@ package com.example.universalremote.tv.androidtv
 
 import com.example.universalremote.tv.RemoteKey
 import com.example.universalremote.tv.TvApp
+import java.security.MessageDigest
+import java.security.interfaces.RSAPublicKey
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.security.MessageDigest
-import java.security.interfaces.RSAPublicKey
 
 class AndroidTvProtocolTest {
-
     @Test
     fun selfSignedClientCert_generatesValidRsaX509Certificate() {
         val identity = SelfSignedClientCert.generate("UniversalRemote")
@@ -27,7 +26,7 @@ class AndroidTvProtocolTest {
     fun parseHexPin_validatesSixHexCharacters() {
         assertArrayEquals(
             byteArrayOf(0xAB.toByte(), 0xCD.toByte(), 0x12.toByte()),
-            parseHexPin("abcd12"),
+            parseHexPin("abcd12")
         )
         assertNull(parseHexPin("12345"))
         assertNull(parseHexPin("1234567"))
@@ -42,13 +41,16 @@ class AndroidTvProtocolTest {
         val serverKey = server.certificate.publicKey as RSAPublicKey
         val suffix = byteArrayOf(0x42, 0x99.toByte())
 
-        val expected = MessageDigest.getInstance("SHA-256").apply {
-            update(clientKey.modulus.toUnsignedBytes())
-            update(clientKey.publicExponent.toUnsignedBytes())
-            update(serverKey.modulus.toUnsignedBytes())
-            update(serverKey.publicExponent.toUnsignedBytes())
-            update(suffix)
-        }.digest()
+        val expected =
+            MessageDigest
+                .getInstance("SHA-256")
+                .apply {
+                    update(clientKey.modulus.toUnsignedBytes())
+                    update(clientKey.publicExponent.toUnsignedBytes())
+                    update(serverKey.modulus.toUnsignedBytes())
+                    update(serverKey.publicExponent.toUnsignedBytes())
+                    update(suffix)
+                }.digest()
 
         val validPin = "%02X%02X%02X".format(expected[0], suffix[0], suffix[1])
         val derived = computeAndroidTvPairingSecret(client.certificate, server.certificate, validPin)

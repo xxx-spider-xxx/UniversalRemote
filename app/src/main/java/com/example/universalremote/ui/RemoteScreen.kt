@@ -69,7 +69,7 @@ private fun TextEntryRow(enabled: Boolean, onSendText: (String) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         OutlinedTextField(
             value = text,
@@ -80,15 +80,16 @@ private fun TextEntryRow(enabled: Boolean, onSendText: (String) -> Unit) {
             label = { Text(if (enabled) "Type on TV" else "Connect to type") },
             textStyle = TextStyle(color = Color.White, fontSize = 14.sp),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-            keyboardActions = KeyboardActions(
+            keyboardActions =
+            KeyboardActions(
                 onSend = {
                     if (text.isNotBlank()) {
                         onSendText(text)
                         text = ""
                     }
-                },
+                }
             ),
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(12.dp)
         )
         Button(
             onClick = {
@@ -98,7 +99,7 @@ private fun TextEntryRow(enabled: Boolean, onSendText: (String) -> Unit) {
                 }
             },
             enabled = enabled && text.isNotBlank(),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3A4352), contentColor = Color.White),
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3A4352), contentColor = Color.White)
         ) {
             Text("Send")
         }
@@ -142,7 +143,7 @@ fun RemoteScreen(
     onAppLaunch: (TvApp) -> Unit,
     onSendText: (String) -> Unit,
     onRetrustTv: (String) -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     var showPicker by remember { mutableStateOf(value = false) }
     var pickerInitialTab by remember { mutableIntStateOf(0) }
@@ -151,25 +152,27 @@ fun RemoteScreen(
 
     Surface(
         modifier = modifier.fillMaxSize(),
-        color = RemoteBackground,
+        color = RemoteBackground
     ) {
         Column(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxSize()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // Brand / Remote-Look Selector + Scan bar
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    modifier = Modifier
+                    modifier =
+                    Modifier
                         .weight(1f)
                         .clickable {
                             pickerInitialTab = 0
@@ -177,10 +180,10 @@ fun RemoteScreen(
                         },
                     shape = RoundedCornerShape(14.dp),
                     color = Color(0xFF1D232D),
-                    border = BorderStroke(1.dp, Color(0xFF2F3846)),
+                    border = BorderStroke(1.dp, Color(0xFF2F3846))
                 ) {
                     Column(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp)
                     ) {
                         Text(
                             text = "${brand.displayName} · ${remoteStyle.displayName}",
@@ -188,12 +191,12 @@ fun RemoteScreen(
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = "Tap to pick by remote look or brand",
                             color = Color(0xFF90CAF9),
-                            fontSize = 11.sp,
+                            fontSize = 11.sp
                         )
                     }
                 }
@@ -202,7 +205,7 @@ fun RemoteScreen(
                         pickerInitialTab = 2
                         showPicker = true
                         if (!isScanning) onScanWifi()
-                    },
+                    }
                 ) {
                     Text("Scan")
                 }
@@ -215,36 +218,40 @@ fun RemoteScreen(
                     singleLine = true,
                     label = { Text("${brand.displayName} IP (e.g. 192.168.1.50)") },
                     textStyle = TextStyle(color = Color.White),
-                    keyboardOptions = KeyboardOptions(
+                    keyboardOptions =
+                    KeyboardOptions(
                         keyboardType = KeyboardType.Uri,
-                        imeAction = ImeAction.Go,
+                        imeAction = ImeAction.Go
                     ),
-                    keyboardActions = KeyboardActions(
-                        onGo = { onConnect() },
+                    keyboardActions =
+                    KeyboardActions(
+                        onGo = { onConnect() }
                     ),
                     modifier = Modifier.fillMaxWidth(),
-                    colors = OutlinedTextFieldDefaults.colors(
+                    colors =
+                    OutlinedTextFieldDefaults.colors(
                         focusedTextColor = Color.White,
                         unfocusedTextColor = Color.White,
                         focusedBorderColor = Color(0xFF64B5F6),
                         unfocusedBorderColor = Color(0xFF6C7686),
                         focusedLabelColor = Color(0xFF90CAF9),
                         unfocusedLabelColor = Color(0xFFB0BAC9),
-                        cursorColor = Color.White,
-                    ),
+                        cursorColor = Color.White
+                    )
                 )
             } else {
                 Row(
-                    modifier = Modifier
+                    modifier =
+                    Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     IrProfile.entries.forEach { profile ->
                         FilterChip(
                             selected = profile == irProfile,
                             onClick = { onSelectIrProfile(profile) },
-                            label = { Text(profile.displayName) },
+                            label = { Text(profile.displayName) }
                         )
                     }
                 }
@@ -253,27 +260,31 @@ fun RemoteScreen(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 val statusLower = status.lowercase()
-                val statusDotColor = when {
-                    isConnected -> Color(0xFF4CAF50)
-                    (("connecting" in statusLower) ||
-                        ("waiting" in statusLower) ||
-                        ("pairing" in statusLower) ||
-                        ("scanning" in statusLower) ||
-                        ("sending" in statusLower)) -> Color(0xFFFFB300)
-                    else -> Color(0xFF6C7686)
-                }
+                val statusDotColor =
+                    when {
+                        isConnected -> Color(0xFF4CAF50)
+                        (
+                            ("connecting" in statusLower) ||
+                                ("waiting" in statusLower) ||
+                                ("pairing" in statusLower) ||
+                                ("scanning" in statusLower) ||
+                                ("sending" in statusLower)
+                            ) -> Color(0xFFFFB300)
+                        else -> Color(0xFF6C7686)
+                    }
                 Column(modifier = Modifier.weight(1f)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Box(
-                            modifier = Modifier
+                            modifier =
+                            Modifier
                                 .size(8.dp)
-                                .background(statusDotColor, CircleShape),
+                                .background(statusDotColor, CircleShape)
                         )
                         Text(
                             text = status,
@@ -281,14 +292,14 @@ fun RemoteScreen(
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
                             maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                     Text(
                         text = "Last: $lastCommand",
                         color = Color(0xFF7B8798),
                         fontSize = 11.sp,
-                        modifier = Modifier.padding(start = 14.dp),
+                        modifier = Modifier.padding(start = 14.dp)
                     )
                 }
                 if (supportsWakeOnLan && !isConnected) {
@@ -300,10 +311,11 @@ fun RemoteScreen(
                     if (isConnected) {
                         Button(
                             onClick = onDisconnect,
-                            colors = ButtonDefaults.buttonColors(
+                            colors =
+                            ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF3A4352),
-                                contentColor = Color.White,
-                            ),
+                                contentColor = Color.White
+                            )
                         ) {
                             Text("Disconnect")
                         }
@@ -320,18 +332,18 @@ fun RemoteScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     color = Color(0xFF2A2118),
-                    border = BorderStroke(1.dp, Color(0xFF6B5325)),
+                    border = BorderStroke(1.dp, Color(0xFF6B5325))
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = "This TV's security certificate changed. Re-trust it to reconnect.",
                             color = Color(0xFFFFCC80),
                             fontSize = 12.sp,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f)
                         )
                         TextButton(onClick = { onRetrustTv(certMismatchHost) }) {
                             Text("Re-trust")
@@ -345,14 +357,14 @@ fun RemoteScreen(
             if (supportsTextInput) {
                 TextEntryRow(
                     enabled = isConnected,
-                    onSendText = onSendText,
+                    onSendText = onSendText
                 )
             }
 
             RemoteBody(
                 style = remoteStyle,
                 onKeyPress = onKeyPress,
-                onAppLaunch = onAppLaunch,
+                onAppLaunch = onAppLaunch
             )
 
             Spacer(modifier = Modifier.height(6.dp))
@@ -373,7 +385,7 @@ fun RemoteScreen(
             onSelectBrand = onSelectBrand,
             onScanClick = onScanWifi,
             onSelectDiscoveredTv = onSelectDiscoveredTv,
-            onForgetSavedTv = onForgetSavedTv,
+            onForgetSavedTv = onForgetSavedTv
         ) { showPicker = false }
     }
 
@@ -387,10 +399,11 @@ fun RemoteScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = pinPromptMessage
+                        text =
+                        pinPromptMessage
                             ?: "Enter the code shown on your TV screen, then tap Pair. " +
-                                "If no code appears, allow the connection prompt on the TV first.",
-                        fontSize = 13.sp,
+                            "If no code appears, allow the connection prompt on the TV first.",
+                        fontSize = 13.sp
                     )
                     OutlinedTextField(
                         value = pinInput,
@@ -398,20 +411,22 @@ fun RemoteScreen(
                         singleLine = true,
                         label = { Text("6-character hex code") },
                         textStyle = TextStyle(color = Color.White),
-                        keyboardOptions = KeyboardOptions(
+                        keyboardOptions =
+                        KeyboardOptions(
                             capitalization = KeyboardCapitalization.Characters,
-                            imeAction = ImeAction.Done,
+                            imeAction = ImeAction.Done
                         ),
-                        keyboardActions = KeyboardActions(
-                            onDone = { onSubmitPin(pinInput) },
-                        ),
+                        keyboardActions =
+                        KeyboardActions(
+                            onDone = { onSubmitPin(pinInput) }
+                        )
                     )
                 }
             },
             confirmButton = {
                 Button(
                     onClick = { onSubmitPin(pinInput) },
-                    enabled = pinInput.trim().length == 6,
+                    enabled = pinInput.trim().length == 6
                 ) {
                     Text("Pair")
                 }
@@ -420,7 +435,7 @@ fun RemoteScreen(
                 TextButton(onClick = onDisconnect) {
                     Text("Cancel")
                 }
-            },
+            }
         )
     }
 
@@ -438,14 +453,14 @@ fun RemoteScreen(
                             "works if the TV keeps its network card powered while off — many TVs " +
                             "(especially over Wi-Fi) don't listen in standby, in which case use " +
                             "the TV's own power button.",
-                        fontSize = 13.sp,
+                        fontSize = 13.sp
                     )
                     OutlinedTextField(
                         value = tvMac,
                         onValueChange = onTvMacChange,
                         singleLine = true,
                         label = { Text("MAC (e.g. AA:BB:CC:DD:EE:FF)") },
-                        textStyle = TextStyle(color = Color.White),
+                        textStyle = TextStyle(color = Color.White)
                     )
                 }
             },
@@ -454,7 +469,7 @@ fun RemoteScreen(
                     onClick = {
                         onWakeTv()
                         showWakeDialog = false
-                    },
+                    }
                 ) {
                     Text("Send Wake")
                 }
@@ -463,7 +478,7 @@ fun RemoteScreen(
                 TextButton(onClick = { showWakeDialog = false }) {
                     Text("Cancel")
                 }
-            },
+            }
         )
     }
 }
@@ -507,7 +522,7 @@ private fun RemoteScreenPreview() {
             onKeyPress = {},
             onAppLaunch = {},
             onSendText = {},
-            onRetrustTv = {},
+            onRetrustTv = {}
         )
     }
 }

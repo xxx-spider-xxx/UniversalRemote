@@ -23,7 +23,10 @@ class LanTlsClientTest {
         // Removing the pin is what makes the "Re-trust" action work: the next handshake
         // sees no stored pin and trusts the new certificate.
         assertNull(store.get("192.168.1.50"))
-        assertEquals(CertPinDecision.TrustOnFirstUse, resolveCertPin(store.get("192.168.1.50"), "CC:DD", "192.168.1.50"))
+        assertEquals(
+            CertPinDecision.TrustOnFirstUse,
+            resolveCertPin(store.get("192.168.1.50"), "CC:DD", "192.168.1.50")
+        )
     }
 
     @Test

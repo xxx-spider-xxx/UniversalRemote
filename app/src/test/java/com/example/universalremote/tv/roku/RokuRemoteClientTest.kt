@@ -8,7 +8,6 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class RokuRemoteClientTest {
-
     @Test
     fun allRemoteKeysMapToRokuEcpKeys() {
         RemoteKey.entries.forEach { key ->
@@ -20,11 +19,11 @@ class RokuRemoteClientTest {
     fun buildRokuUrl_onlyAllowsLocalLanIps() {
         assertEquals(
             "http://192.168.1.42:8060/keypress/Home",
-            buildRokuUrl("192.168.1.42", "keypress/Home"),
+            buildRokuUrl("192.168.1.42", "keypress/Home")
         )
         assertEquals(
             "http://10.0.0.5:8060/query/device-info",
-            buildRokuUrl("10.0.0.5", "/query/device-info"),
+            buildRokuUrl("10.0.0.5", "/query/device-info")
         )
         assertNull(buildRokuUrl("8.8.8.8", "keypress/Home"))
         assertNull(buildRokuUrl("example.com", "keypress/Home"))
@@ -35,15 +34,17 @@ class RokuRemoteClientTest {
     fun parseRokuDeviceName_prefersFriendlyThenUserThenModel() {
         assertEquals(
             "Living Room Roku",
-            parseRokuDeviceName("<device-info><friendly-device-name>Living Room Roku</friendly-device-name><model-name>Roku Ultra</model-name></device-info>"),
+            parseRokuDeviceName(
+                "<device-info><friendly-device-name>Living Room Roku</friendly-device-name><model-name>Roku Ultra</model-name></device-info>"
+            )
         )
         assertEquals(
             "Bedroom TV",
-            parseRokuDeviceName("<device-info><user-device-name>Bedroom TV</user-device-name></device-info>"),
+            parseRokuDeviceName("<device-info><user-device-name>Bedroom TV</user-device-name></device-info>")
         )
         assertEquals(
             "Roku Express",
-            parseRokuDeviceName("<device-info><model-name>Roku Express</model-name></device-info>"),
+            parseRokuDeviceName("<device-info><model-name>Roku Express</model-name></device-info>")
         )
         assertNull(parseRokuDeviceName("<device-info></device-info>"))
     }

@@ -21,10 +21,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-internal data class ClientIdentity(
-    val certificate: X509Certificate,
-    val privateKey: PrivateKey,
-)
+internal data class ClientIdentity(val certificate: X509Certificate, val privateKey: PrivateKey)
 
 /**
  * Generates and persists a self-signed RSA-2048 X.509 v3 client certificate using
@@ -35,9 +32,18 @@ internal object SelfSignedClientCert {
     private const val KEY_FILE_NAME = "android_tv_client.pk8"
 
     // OID 1.2.840.113549.1.1.11 = sha256WithRSAEncryption
-    private val OID_SHA256_WITH_RSA = byteArrayOf(
-        0x2A, 0x86.toByte(), 0x48, 0x86.toByte(), 0xF7.toByte(), 0x0D, 0x01, 0x01, 0x0B,
-    )
+    private val OID_SHA256_WITH_RSA =
+        byteArrayOf(
+            0x2A,
+            0x86.toByte(),
+            0x48,
+            0x86.toByte(),
+            0xF7.toByte(),
+            0x0D,
+            0x01,
+            0x01,
+            0x0B
+        )
 
     // OID 2.5.4.3 = commonName (CN)
     private val OID_COMMON_NAME = byteArrayOf(0x55, 0x04, 0x03)
@@ -47,8 +53,10 @@ internal object SelfSignedClientCert {
         val keyFile = File(storageDir, KEY_FILE_NAME)
         if (certFile.exists() && keyFile.exists()) {
             runCatching {
-                val cert = CertificateFactory.getInstance("X.509")
-                    .generateCertificate(ByteArrayInputStream(certFile.readBytes())) as X509Certificate
+                val cert =
+                    CertificateFactory
+                        .getInstance("X.509")
+                        .generateCertificate(ByteArrayInputStream(certFile.readBytes())) as X509Certificate
                 val keySpec = PKCS8EncodedKeySpec(keyFile.readBytes())
                 val privateKey = KeyFactory.getInstance("RSA").generatePrivate(keySpec)
                 return ClientIdentity(cert, privateKey)
@@ -63,77 +71,99 @@ internal object SelfSignedClientCert {
     }
 
     fun generate(commonName: String = "UniversalRemote"): ClientIdentity {
-        val keyPair: KeyPair = KeyPairGenerator.getInstance("RSA").apply {
-            initialize(2048, SecureRandom())
-        }.generateKeyPair()
+        val keyPair: KeyPair =
+            KeyPairGenerator
+                .getInstance("RSA")
+                .apply {
+                    initialize(2048, SecureRandom())
+                }.generateKeyPair()
 
-        val notBefore = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-            add(Calendar.DAY_OF_YEAR, -1)
-        }.time
-        val notAfter = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-            add(Calendar.YEAR, 20)
-        }.time
+        val notBefore =
+            Calendar
+                .getInstance(TimeZone.getTimeZone("UTC"))
+                .apply {
+                    add(Calendar.DAY_OF_YEAR, -1)
+                }.time
+        val notAfter =
+            Calendar
+                .getInstance(TimeZone.getTimeZone("UTC"))
+                .apply {
+                    add(Calendar.YEAR, 20)
+                }.time
         val serial = BigInteger(63, SecureRandom()).add(BigInteger.ONE)
 
-        val algorithmId = derSequence(
-            derOid(OID_SHA256_WITH_RSA),
-            derNull(),
-        )
-        val name = derSequence(
-            derSet(
-                derSequence(
-                    derOid(OID_COMMON_NAME),
-                    derUtf8String(commonName),
-                ),
-            ),
-        )
-        val validity = derSequence(
-            derUtcTime(notBefore),
-            derUtcTime(notAfter),
-        )
-        val tbsCertificate = derSequence(
-            derContextExplicit(0, derInteger(BigInteger.valueOf(2))), // v3
-            derInteger(serial),
-            algorithmId,
-            name,
-            validity,
-            name,
-            keyPair.public.encoded, // already valid DER SubjectPublicKeyInfo
-        )
+        val algorithmId =
+            derSequence(
+                derOid(OID_SHA256_WITH_RSA),
+                derNull()
+            )
+        val name =
+            derSequence(
+                derSet(
+                    derSequence(
+                        derOid(OID_COMMON_NAME),
+                        derUtf8String(commonName)
+                    )
+                )
+            )
+        val validity =
+            derSequence(
+                derUtcTime(notBefore),
+                derUtcTime(notAfter)
+            )
+        val tbsCertificate =
+            derSequence(
+                derContextExplicit(0, derInteger(BigInteger.valueOf(2))), // v3
+                derInteger(serial),
+                algorithmId,
+                name,
+                validity,
+                name,
+                keyPair.public.encoded // already valid DER SubjectPublicKeyInfo
+            )
 
-        val signatureBytes = Signature.getInstance("SHA256withRSA").apply {
-            initSign(keyPair.private)
-            update(tbsCertificate)
-        }.sign()
+        val signatureBytes =
+            Signature
+                .getInstance("SHA256withRSA")
+                .apply {
+                    initSign(keyPair.private)
+                    update(tbsCertificate)
+                }.sign()
 
-        val certDer = derSequence(
-            tbsCertificate,
-            algorithmId,
-            derBitString(signatureBytes),
-        )
-        val certificate = CertificateFactory.getInstance("X.509")
-            .generateCertificate(ByteArrayInputStream(certDer)) as X509Certificate
+        val certDer =
+            derSequence(
+                tbsCertificate,
+                algorithmId,
+                derBitString(signatureBytes)
+            )
+        val certificate =
+            CertificateFactory
+                .getInstance("X.509")
+                .generateCertificate(ByteArrayInputStream(certDer)) as X509Certificate
         return ClientIdentity(certificate, keyPair.private)
     }
 
     private fun derSequence(vararg parts: ByteArray): ByteArray = derWrap(0x30, concat(*parts))
+
     private fun derSet(vararg parts: ByteArray): ByteArray = derWrap(0x31, concat(*parts))
-    private fun derContextExplicit(tagNumber: Int, value: ByteArray): ByteArray =
-        derWrap(0xA0 or tagNumber, value)
+
+    private fun derContextExplicit(tagNumber: Int, value: ByteArray): ByteArray = derWrap(0xA0 or tagNumber, value)
 
     private fun derInteger(value: BigInteger): ByteArray = derWrap(0x02, value.toByteArray())
-    private fun derOid(oidBytes: ByteArray): ByteArray = derWrap(0x06, oidBytes)
-    private fun derNull(): ByteArray = byteArrayOf(0x05, 0x00)
-    private fun derUtf8String(text: String): ByteArray =
-        derWrap(0x0C, text.toByteArray(Charsets.UTF_8))
 
-    private fun derBitString(bytes: ByteArray): ByteArray =
-        derWrap(0x03, byteArrayOf(0x00) + bytes)
+    private fun derOid(oidBytes: ByteArray): ByteArray = derWrap(0x06, oidBytes)
+
+    private fun derNull(): ByteArray = byteArrayOf(0x05, 0x00)
+
+    private fun derUtf8String(text: String): ByteArray = derWrap(0x0C, text.toByteArray(Charsets.UTF_8))
+
+    private fun derBitString(bytes: ByteArray): ByteArray = derWrap(0x03, byteArrayOf(0x00) + bytes)
 
     private fun derUtcTime(date: Date): ByteArray {
-        val formatter = SimpleDateFormat("yyMMddHHmmss'Z'", Locale.US).apply {
-            timeZone = TimeZone.getTimeZone("UTC")
-        }
+        val formatter =
+            SimpleDateFormat("yyMMddHHmmss'Z'", Locale.US).apply {
+                timeZone = TimeZone.getTimeZone("UTC")
+            }
         return derWrap(0x17, formatter.format(date).toByteArray(Charsets.US_ASCII))
     }
 
@@ -194,22 +224,28 @@ internal fun parseHexPin(rawCode: String): ByteArray? {
 internal fun computeAndroidTvPairingSecret(
     clientCert: X509Certificate,
     serverCert: X509Certificate,
-    pinCode: String,
+    pinCode: String
 ): Result<ByteArray> = runCatching {
-    val pinBytes = parseHexPin(pinCode)
-        ?: throw IllegalArgumentException("Enter the 6-character hex code shown on the TV")
-    val clientKey = clientCert.publicKey as? RSAPublicKey
-        ?: throw IllegalArgumentException("Client certificate must use RSA")
-    val serverKey = serverCert.publicKey as? RSAPublicKey
-        ?: throw IllegalArgumentException("TV certificate must use RSA")
+    val pinBytes =
+        parseHexPin(pinCode)
+            ?: throw IllegalArgumentException("Enter the 6-character hex code shown on the TV")
+    val clientKey =
+        clientCert.publicKey as? RSAPublicKey
+            ?: throw IllegalArgumentException("Client certificate must use RSA")
+    val serverKey =
+        serverCert.publicKey as? RSAPublicKey
+            ?: throw IllegalArgumentException("TV certificate must use RSA")
 
-    val digest = MessageDigest.getInstance("SHA-256").apply {
-        update(clientKey.modulus.toUnsignedBytes())
-        update(clientKey.publicExponent.toUnsignedBytes())
-        update(serverKey.modulus.toUnsignedBytes())
-        update(serverKey.publicExponent.toUnsignedBytes())
-        update(pinBytes, 1, 2)
-    }.digest()
+    val digest =
+        MessageDigest
+            .getInstance("SHA-256")
+            .apply {
+                update(clientKey.modulus.toUnsignedBytes())
+                update(clientKey.publicExponent.toUnsignedBytes())
+                update(serverKey.modulus.toUnsignedBytes())
+                update(serverKey.publicExponent.toUnsignedBytes())
+                update(pinBytes, 1, 2)
+            }.digest()
 
     if (digest[0] != pinBytes[0]) {
         throw IllegalArgumentException("Pairing code does not match — check the code on TV")

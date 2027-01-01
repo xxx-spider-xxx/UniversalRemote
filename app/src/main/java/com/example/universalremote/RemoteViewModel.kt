@@ -97,35 +97,37 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
     val requiresHostAddress: Boolean
         get() = remoteClient.requiresHostAddress
 
-    private val listener = object : TvRemoteListener {
-        override fun onStateChanged(state: TvConnectionState) {
-            connectionState = state
-            // Remembering the last host we actually reached lets launch auto-reconnect
-            // only when the previous session ended successfully, instead of hammering
-            // a TV that is off every time the app opens.
-            if (state.isConnected) {
-                val host = tvIp.trim().ifBlank { savedTvs.firstOrNull()?.host.orEmpty() }
-                if (host.isNotBlank()) {
-                    prefs.edit { putString(KEY_LAST_CONNECTED_HOST, host) }
+    private val listener =
+        object : TvRemoteListener {
+            override fun onStateChanged(state: TvConnectionState) {
+                connectionState = state
+                // Remembering the last host we actually reached lets launch auto-reconnect
+                // only when the previous session ended successfully, instead of hammering
+                // a TV that is off every time the app opens.
+                if (state.isConnected) {
+                    val host = tvIp.trim().ifBlank { savedTvs.firstOrNull()?.host.orEmpty() }
+                    if (host.isNotBlank()) {
+                        prefs.edit { putString(KEY_LAST_CONNECTED_HOST, host) }
+                    }
                 }
             }
-        }
 
-        override fun onTokenReceived(brand: TvBrand, host: String, token: String) {
-            prefs.edit {
-                putString(tokenHostKey(brand), host)
-                putString(tokenKey(brand), token)
+            override fun onTokenReceived(brand: TvBrand, host: String, token: String) {
+                prefs.edit {
+                    putString(tokenHostKey(brand), host)
+                    putString(tokenKey(brand), token)
+                }
+                // Keyed by host as well, so reconnecting after an IP change keeps the token.
+                savedTvStore.rememberPairingToken(host, token)
             }
-            // Keyed by host as well, so reconnecting after an IP change keeps the token.
-            savedTvStore.rememberPairingToken(host, token)
         }
-    }
 
-    private var remoteClient: TvRemoteClient = createClient(selectedBrand).also { client ->
-        if (!client.requiresHostAddress) {
-            client.connect("")
+    private var remoteClient: TvRemoteClient =
+        createClient(selectedBrand).also { client ->
+            if (!client.requiresHostAddress) {
+                client.connect("")
+            }
         }
-    }
 
     /** Tracks whether the user deliberately picked a brand, so a scan may adopt one. */
     private var hasChosenBrand = prefs.contains(KEY_BRAND)
@@ -140,9 +142,10 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
      */
     private fun restoreLastTv() {
         val saved = savedTvs.firstOrNull() ?: return
-        val savedStyle = saved.style?.let { name ->
-            RemoteStyle.entries.firstOrNull { it.name == name }
-        }
+        val savedStyle =
+            saved.style?.let { name ->
+                RemoteStyle.entries.firstOrNull { it.name == name }
+            }
         if (saved.brand != selectedBrand) {
             switchBrand(saved.brand, overrideStyle = savedStyle ?: saved.brand.defaultStyle)
         } else if (savedStyle != null) {
@@ -161,9 +164,10 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
         } else {
             // Never reached this TV before (or it was off last time): don't auto-dial it,
             // which would just show a failure on every launch.
-            connectionState = connectionState.copy(
-                status = "TV ${saved.name.ifBlank { saved.host }} is not connected — tap Connect",
-            )
+            connectionState =
+                connectionState.copy(
+                    status = "TV ${saved.name.ifBlank { saved.host }} is not connected — tap Connect"
+                )
         }
     }
 
@@ -182,8 +186,13 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
         return IrProfile.entries.firstOrNull { it.name == savedName } ?: IrProfile.SAMSUNG
     }
 
-    private fun loadLegacyIp(): String =
-        if (selectedBrand == TvBrand.SAMSUNG) prefs.getString(KEY_TV_IP, "").orEmpty() else ""
+    private fun loadLegacyIp(): String = if (selectedBrand ==
+        TvBrand.SAMSUNG
+    ) {
+        prefs.getString(KEY_TV_IP, "").orEmpty()
+    } else {
+        ""
+    }
 
     private fun createClient(brand: TvBrand): TvRemoteClient = when (brand) {
         TvBrand.SAMSUNG -> SamsungRemoteClient(listener, certPinStore)
@@ -193,14 +202,23 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
         TvBrand.IR_BLASTER -> IrBlasterRemoteClient(appContext, listener, selectedIrProfile)
     }
 
-    private fun ipKey(brand: TvBrand): String =
-        if (brand == TvBrand.SAMSUNG) KEY_TV_IP else "${KEY_TV_IP}_${brand.name.lowercase()}"
+    private fun ipKey(brand: TvBrand): String = if (brand ==
+        TvBrand.SAMSUNG
+    ) {
+        KEY_TV_IP
+    } else {
+        "${KEY_TV_IP}_${brand.name.lowercase()}"
+    }
 
-    private fun macKey(brand: TvBrand): String =
-        "${KEY_TV_MAC}_${brand.name.lowercase()}"
+    private fun macKey(brand: TvBrand): String = "${KEY_TV_MAC}_${brand.name.lowercase()}"
 
-    private fun tokenKey(brand: TvBrand): String =
-        if (brand == TvBrand.SAMSUNG) KEY_TOKEN else "${KEY_TOKEN}_${brand.name.lowercase()}"
+    private fun tokenKey(brand: TvBrand): String = if (brand ==
+        TvBrand.SAMSUNG
+    ) {
+        KEY_TOKEN
+    } else {
+        "${KEY_TOKEN}_${brand.name.lowercase()}"
+    }
 
     private fun tokenHostKey(brand: TvBrand): String =
         if (brand == TvBrand.SAMSUNG) KEY_TOKEN_HOST else "${KEY_TOKEN_HOST}_${brand.name.lowercase()}"
@@ -274,27 +292,31 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
                         switchBrand(tv.brand, overrideStyle = tv.brand.defaultStyle)
                     }
                 }
-            },
+            }
         ) { count, error ->
             isScanning = false
             savedTvStore.saveAll(
-                liveScan.map { SavedTv(name = it.name, host = it.host, brand = it.brand, macAddress = it.macAddress) },
+                liveScan.map { SavedTv(name = it.name, host = it.host, brand = it.brand, macAddress = it.macAddress) }
             )
             savedTvs = savedTvStore.savedTvs()
-            scanMessage = when {
-                error != null -> "Scan error: $error"
-                count == 0 -> "No new TVs found — saved TVs are still listed below"
-                count == 1 -> "Found 1 TV"
-                else -> "Found $count TVs"
-            }
+            scanMessage =
+                when {
+                    error != null -> "Scan error: $error"
+                    count == 0 -> "No new TVs found — saved TVs are still listed below"
+                    count == 1 -> "Found 1 TV"
+                    else -> "Found $count TVs"
+                }
         }
     }
 
     fun selectDiscoveredTv(tv: DiscoveredTv) {
         // Restore this TV's own saved look rather than the brand default, so
         // switching between TVs keeps each one's remote styling.
-        val savedStyle = savedTvs.firstOrNull { it.host.equals(tv.host, ignoreCase = true) }?.style
-            ?.let { name -> RemoteStyle.entries.firstOrNull { it.name == name } }
+        val savedStyle =
+            savedTvs
+                .firstOrNull { it.host.equals(tv.host, ignoreCase = true) }
+                ?.style
+                ?.let { name -> RemoteStyle.entries.firstOrNull { it.name == name } }
         if (tv.brand != selectedBrand) {
             switchBrand(tv.brand, overrideStyle = savedStyle ?: tv.brand.defaultStyle)
         } else if (savedStyle != null && savedStyle != selectedStyle) {
@@ -355,8 +377,8 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
                 name = tvIp.ifBlank { savedTvs.firstOrNull { it.host == normalized }?.name.orEmpty() },
                 host = normalized,
                 brand = selectedBrand,
-                macAddress = tvMac.trim().ifBlank { null },
-            ),
+                macAddress = tvMac.trim().ifBlank { null }
+            )
         )
         savedTvStore.rememberStyle(normalized, selectedStyle.name)
         savedTvs = savedTvStore.savedTvs()
@@ -392,16 +414,18 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
         wolExecutor.execute {
             val result = WakeOnLan.send(mac)
             mainHandler.post {
-                connectionState = connectionState.copy(
-                    status = result.fold(
-                        // The packet is fire-and-forget broadcast UDP: sending it proves nothing
-                        // about whether the TV heard it, so don't claim success.
-                        onSuccess = {
-                            "Wake packet broadcast — if the TV stays off, its network card " +
-                                "isn't listening in standby (common on Wi-Fi)"
-                        },
-                    ) { err -> "Wake failed: ${err.message ?: "invalid MAC"}" },
-                )
+                connectionState =
+                    connectionState.copy(
+                        status =
+                        result.fold(
+                            // The packet is fire-and-forget broadcast UDP: sending it proves nothing
+                            // about whether the TV heard it, so don't claim success.
+                            onSuccess = {
+                                "Wake packet broadcast — if the TV stays off, its network card " +
+                                    "isn't listening in standby (common on Wi-Fi)"
+                            }
+                        ) { err -> "Wake failed: ${err.message ?: "invalid MAC"}" }
+                    )
             }
         }
     }
@@ -434,10 +458,11 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
     fun retrustTv(host: String) {
         val target = normalizeHost(host) ?: return
         certPinStore.remove(target)
-        connectionState = connectionState.copy(
-            status = "Re-trusting $target — accept the connection prompt on the TV",
-            certMismatchHost = null,
-        )
+        connectionState =
+            connectionState.copy(
+                status = "Re-trusting $target — accept the connection prompt on the TV",
+                certMismatchHost = null
+            )
         tvIp = target
         prefs.edit { putString(ipKey(selectedBrand), target) }
         // Reconnect immediately: the user's intent in re-trusting is to get back in.

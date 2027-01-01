@@ -14,13 +14,10 @@ enum class IrProfile(val displayName: String) {
     SAMSUNG("Samsung IR"),
     LG("LG IR"),
     SONY("Sony IR"),
-    ROKU("Roku IR"),
+    ROKU("Roku IR")
 }
 
-internal data class IrSignal(
-    val frequencyHz: Int,
-    val patternMicros: IntArray,
-) {
+internal data class IrSignal(val frequencyHz: Int, val patternMicros: IntArray) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is IrSignal) return false
@@ -34,12 +31,13 @@ internal data class IrSignal(
  * Encodes standard NEC (38 kHz) infrared frames using LSB-first byte ordering.
  */
 internal fun encodeNecFrame(address: Int, command: Int): IrSignal {
-    val bytes = intArrayOf(
-        address and 0xFF,
-        (address.inv()) and 0xFF,
-        command and 0xFF,
-        (command.inv()) and 0xFF,
-    )
+    val bytes =
+        intArrayOf(
+            address and 0xFF,
+            (address.inv()) and 0xFF,
+            command and 0xFF,
+            (command.inv()) and 0xFF
+        )
     return encodeNecRawBytes(bytes)
 }
 
@@ -52,11 +50,7 @@ internal fun encodeSamsungNecxFrame(address: Int, command: Int): IrSignal {
     return encodeNecRawBytes(bytes, headerMarkUs = 4500, headerSpaceUs = 4500)
 }
 
-private fun encodeNecRawBytes(
-    bytes: IntArray,
-    headerMarkUs: Int = 9000,
-    headerSpaceUs: Int = 4500,
-): IrSignal {
+private fun encodeNecRawBytes(bytes: IntArray, headerMarkUs: Int = 9000, headerSpaceUs: Int = 4500): IrSignal {
     val pattern = ArrayList<Int>(2 + 32 * 2 + 2)
     pattern.add(headerMarkUs)
     pattern.add(headerSpaceUs)
@@ -98,83 +92,87 @@ internal fun encodeIrKey(profile: IrProfile, key: RemoteKey): IrSignal? = when (
     IrProfile.ROKU -> ROKU_IR_COMMANDS[key]?.let { encodeNecFrame(0xC7, it) }
 }
 
-private val SAMSUNG_IR_COMMANDS: Map<RemoteKey, Int> = mapOf(
-    RemoteKey.POWER to 0x02,
-    RemoteKey.MUTE to 0x0F,
-    RemoteKey.UP to 0x60,
-    RemoteKey.DOWN to 0x61,
-    RemoteKey.LEFT to 0x65,
-    RemoteKey.RIGHT to 0x62,
-    RemoteKey.OK to 0x68,
-    RemoteKey.BACK to 0x58,
-    RemoteKey.HOME to 0x79,
-    RemoteKey.VOLUME_UP to 0x07,
-    RemoteKey.VOLUME_DOWN to 0x0B,
-    RemoteKey.CHANNEL_UP to 0x12,
-    RemoteKey.CHANNEL_DOWN to 0x10,
-)
+private val SAMSUNG_IR_COMMANDS: Map<RemoteKey, Int> =
+    mapOf(
+        RemoteKey.POWER to 0x02,
+        RemoteKey.MUTE to 0x0F,
+        RemoteKey.UP to 0x60,
+        RemoteKey.DOWN to 0x61,
+        RemoteKey.LEFT to 0x65,
+        RemoteKey.RIGHT to 0x62,
+        RemoteKey.OK to 0x68,
+        RemoteKey.BACK to 0x58,
+        RemoteKey.HOME to 0x79,
+        RemoteKey.VOLUME_UP to 0x07,
+        RemoteKey.VOLUME_DOWN to 0x0B,
+        RemoteKey.CHANNEL_UP to 0x12,
+        RemoteKey.CHANNEL_DOWN to 0x10
+    )
 
-private val LG_IR_COMMANDS: Map<RemoteKey, Int> = mapOf(
-    RemoteKey.POWER to 0x08,
-    RemoteKey.MUTE to 0x09,
-    RemoteKey.UP to 0x40,
-    RemoteKey.DOWN to 0x41,
-    RemoteKey.LEFT to 0x07,
-    RemoteKey.RIGHT to 0x06,
-    RemoteKey.OK to 0x44,
-    RemoteKey.BACK to 0x28,
-    RemoteKey.HOME to 0x7C,
-    RemoteKey.VOLUME_UP to 0x02,
-    RemoteKey.VOLUME_DOWN to 0x03,
-    RemoteKey.CHANNEL_UP to 0x00,
-    RemoteKey.CHANNEL_DOWN to 0x01,
-)
+private val LG_IR_COMMANDS: Map<RemoteKey, Int> =
+    mapOf(
+        RemoteKey.POWER to 0x08,
+        RemoteKey.MUTE to 0x09,
+        RemoteKey.UP to 0x40,
+        RemoteKey.DOWN to 0x41,
+        RemoteKey.LEFT to 0x07,
+        RemoteKey.RIGHT to 0x06,
+        RemoteKey.OK to 0x44,
+        RemoteKey.BACK to 0x28,
+        RemoteKey.HOME to 0x7C,
+        RemoteKey.VOLUME_UP to 0x02,
+        RemoteKey.VOLUME_DOWN to 0x03,
+        RemoteKey.CHANNEL_UP to 0x00,
+        RemoteKey.CHANNEL_DOWN to 0x01
+    )
 
-private val SONY_IR_COMMANDS: Map<RemoteKey, Int> = mapOf(
-    RemoteKey.POWER to 0x15,
-    RemoteKey.MUTE to 0x14,
-    RemoteKey.UP to 0x74,
-    RemoteKey.DOWN to 0x75,
-    RemoteKey.LEFT to 0x34,
-    RemoteKey.RIGHT to 0x33,
-    RemoteKey.OK to 0x65,
-    RemoteKey.BACK to 0x62,
-    RemoteKey.HOME to 0x60,
-    RemoteKey.VOLUME_UP to 0x12,
-    RemoteKey.VOLUME_DOWN to 0x13,
-    RemoteKey.CHANNEL_UP to 0x10,
-    RemoteKey.CHANNEL_DOWN to 0x11,
-)
+private val SONY_IR_COMMANDS: Map<RemoteKey, Int> =
+    mapOf(
+        RemoteKey.POWER to 0x15,
+        RemoteKey.MUTE to 0x14,
+        RemoteKey.UP to 0x74,
+        RemoteKey.DOWN to 0x75,
+        RemoteKey.LEFT to 0x34,
+        RemoteKey.RIGHT to 0x33,
+        RemoteKey.OK to 0x65,
+        RemoteKey.BACK to 0x62,
+        RemoteKey.HOME to 0x60,
+        RemoteKey.VOLUME_UP to 0x12,
+        RemoteKey.VOLUME_DOWN to 0x13,
+        RemoteKey.CHANNEL_UP to 0x10,
+        RemoteKey.CHANNEL_DOWN to 0x11
+    )
 
-private val ROKU_IR_COMMANDS: Map<RemoteKey, Int> = mapOf(
-    RemoteKey.POWER to 0x17,
-    RemoteKey.MUTE to 0x20,
-    RemoteKey.UP to 0x19,
-    RemoteKey.DOWN to 0x33,
-    RemoteKey.LEFT to 0x1E,
-    RemoteKey.RIGHT to 0x2D,
-    RemoteKey.OK to 0x2A,
-    RemoteKey.BACK to 0x66,
-    RemoteKey.HOME to 0x03,
-    RemoteKey.VOLUME_UP to 0x0F,
-    RemoteKey.VOLUME_DOWN to 0x10,
-    RemoteKey.CHANNEL_UP to 0x00,
-    RemoteKey.CHANNEL_DOWN to 0x01,
-)
+private val ROKU_IR_COMMANDS: Map<RemoteKey, Int> =
+    mapOf(
+        RemoteKey.POWER to 0x17,
+        RemoteKey.MUTE to 0x20,
+        RemoteKey.UP to 0x19,
+        RemoteKey.DOWN to 0x33,
+        RemoteKey.LEFT to 0x1E,
+        RemoteKey.RIGHT to 0x2D,
+        RemoteKey.OK to 0x2A,
+        RemoteKey.BACK to 0x66,
+        RemoteKey.HOME to 0x03,
+        RemoteKey.VOLUME_UP to 0x0F,
+        RemoteKey.VOLUME_DOWN to 0x10,
+        RemoteKey.CHANNEL_UP to 0x00,
+        RemoteKey.CHANNEL_DOWN to 0x01
+    )
 
 class IrBlasterRemoteClient(
     context: Context,
     private val listener: TvRemoteListener,
-    initialProfile: IrProfile = IrProfile.SAMSUNG,
+    initialProfile: IrProfile = IrProfile.SAMSUNG
 ) : TvRemoteClient {
-
     override val brand: TvBrand = TvBrand.IR_BLASTER
 
-    override val capabilities: TvCapabilities = TvCapabilities(
-        supportsWakeOnLan = false,
-        supportsTextInput = false,
-        supportsAppLaunch = false,
-    )
+    override val capabilities: TvCapabilities =
+        TvCapabilities(
+            supportsWakeOnLan = false,
+            supportsTextInput = false,
+            supportsAppLaunch = false
+        )
 
     override val requiresHostAddress: Boolean = false
 
@@ -191,7 +189,7 @@ class IrBlasterRemoteClient(
         profile = newProfile
         if (hasIrHardware) {
             listener.onStateChanged(
-                TvConnectionState(status = "IR ready (${profile.displayName})", isConnected = true),
+                TvConnectionState(status = "IR ready (${profile.displayName})", isConnected = true)
             )
         }
     }
@@ -201,16 +199,16 @@ class IrBlasterRemoteClient(
             listener.onStateChanged(
                 TvConnectionState(
                     status = "No IR blaster hardware on this phone",
-                    isConnected = false,
-                ),
+                    isConnected = false
+                )
             )
             return
         }
         listener.onStateChanged(
             TvConnectionState(
                 status = "IR ready (${profile.displayName})",
-                isConnected = true,
-            ),
+                isConnected = true
+            )
         )
     }
 
@@ -224,8 +222,8 @@ class IrBlasterRemoteClient(
             listener.onStateChanged(
                 TvConnectionState(
                     status = "No IR blaster hardware on this phone",
-                    isConnected = false,
-                ),
+                    isConnected = false
+                )
             )
             return
         }
@@ -234,27 +232,28 @@ class IrBlasterRemoteClient(
             listener.onStateChanged(
                 TvConnectionState(
                     status = "${key.label} not mapped for ${profile.displayName}",
-                    isConnected = true,
-                ),
+                    isConnected = true
+                )
             )
             return
         }
-        val result = runCatching {
-            manager.transmit(signal.frequencyHz, signal.patternMicros)
-        }
+        val result =
+            runCatching {
+                manager.transmit(signal.frequencyHz, signal.patternMicros)
+            }
         if (result.isFailure) {
             listener.onStateChanged(
                 TvConnectionState(
                     status = "IR send failed: ${result.exceptionOrNull()?.message ?: "unknown error"}",
-                    isConnected = false,
-                ),
+                    isConnected = false
+                )
             )
         } else {
             listener.onStateChanged(
                 TvConnectionState(
                     status = "Sent ${key.label} (${profile.displayName})",
-                    isConnected = true,
-                ),
+                    isConnected = true
+                )
             )
         }
     }
@@ -263,8 +262,8 @@ class IrBlasterRemoteClient(
         listener.onStateChanged(
             TvConnectionState(
                 status = "App shortcuts need Wi-Fi mode (${app.label})",
-                isConnected = hasIrHardware,
-            ),
+                isConnected = hasIrHardware
+            )
         )
     }
 
