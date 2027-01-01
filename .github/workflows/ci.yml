@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          # AGP 9 needs JDK 17+; Gradle 9.6 and Kotlin 2.2 are fine on 21.
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # ktlint-gradle 13.1 + AGP 9 only registers the .kts script check, so the CLI task
+      # over app/src is what actually lints the Kotlin sources.
+      - name: ktlint (sources)
+        run: ./gradlew :app:ktlintSourceCheck --console=plain
+
+      - name: ktlint (build scripts)
+        run: ./gradlew :app:ktlintCheck --console=plain
+
+      - name: Unit tests
+        run: ./gradlew :app:testDebugUnitTest --console=plain
+
+      - name: Assemble debug APK
+        run: ./gradlew :app:assembleDebug --console=plain
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-results
+          path: app/build/test-results/testDebugUnitTest/
+          if-no-files-found: ignore
+
+      - name: Upload debug APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: ignore
