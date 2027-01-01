@@ -100,14 +100,14 @@ ktlint {
 val ktlintCli: Configuration = configurations.create("ktlintCli")
 
 dependencies {
-    ktlintCli("com.pinterest.ktlint:ktlint-cli:1.5.0")
+    add(ktlintCli.name, "com.pinterest.ktlint:ktlint-cli:1.5.0")
 }
 
 tasks.register<JavaExec>("ktlintSourceCheck") {
     group = "verification"
     description = "Runs the ktlint CLI over all Kotlin sources in app/src."
-    dependsOn(configurations.getByName("ktlintCli"))
-    classpath(configurations.getByName("ktlintCli"))
+    dependsOn(ktlintCli)
+    classpath(ktlintCli)
     mainClass.set("com.pinterest.ktlint.Main")
     args(
         "--relative",
@@ -120,8 +120,8 @@ tasks.register<JavaExec>("ktlintSourceCheck") {
 tasks.register<JavaExec>("ktlintSourceFormat") {
     group = "formatting"
     description = "Auto-formats all Kotlin sources in app/src with the ktlint CLI."
-    dependsOn(configurations.getByName("ktlintCli"))
-    classpath(configurations.getByName("ktlintCli"))
+    dependsOn(ktlintCli)
+    classpath(ktlintCli)
     mainClass.set("com.pinterest.ktlint.Main")
     args(
         "--relative",

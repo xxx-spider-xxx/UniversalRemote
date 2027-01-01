@@ -2,7 +2,6 @@ package com.example.universalremote.tv.discovery
 
 import com.example.universalremote.tv.TvBrand
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -17,9 +16,8 @@ class TvDiscoveryTest {
             USN: uuid:roku:ecp:X0000000
             LOCATION: http://192.168.1.42:8060/
             """.trimIndent()
-        val roku = classifySsdpTv(parseSsdpResponse(rokuPacket, "192.168.1.42")!!)
-        assertNotNull(roku)
-        assertEquals(TvBrand.ROKU, roku!!.brand)
+        val roku = requireNotNull(classifySsdpTv(requireNotNull(parseSsdpResponse(rokuPacket, "192.168.1.42"))))
+        assertEquals(TvBrand.ROKU, roku.brand)
         assertEquals("192.168.1.42", roku.host)
 
         val samsungPacket =
@@ -28,9 +26,9 @@ class TvDiscoveryTest {
             ST: urn:samsung.com:device:RemoteControlReceiver:1
             LOCATION: http://192.168.1.50:7676/smp_2_
             """.trimIndent()
-        val samsung = classifySsdpTv(parseSsdpResponse(samsungPacket, "192.168.1.50")!!)
-        assertNotNull(samsung)
-        assertEquals(TvBrand.SAMSUNG, samsung!!.brand)
+        val samsung =
+            requireNotNull(classifySsdpTv(requireNotNull(parseSsdpResponse(samsungPacket, "192.168.1.50"))))
+        assertEquals(TvBrand.SAMSUNG, samsung.brand)
 
         val lgPacket =
             """
@@ -38,9 +36,8 @@ class TvDiscoveryTest {
             ST: urn:lge-com:service:webos-second-screen:1
             LOCATION: http://192.168.1.60:1999/
             """.trimIndent()
-        val lg = classifySsdpTv(parseSsdpResponse(lgPacket, "192.168.1.60")!!)
-        assertNotNull(lg)
-        assertEquals(TvBrand.LG_WEBOS, lg!!.brand)
+        val lg = requireNotNull(classifySsdpTv(requireNotNull(parseSsdpResponse(lgPacket, "192.168.1.60"))))
+        assertEquals(TvBrand.LG_WEBOS, lg.brand)
     }
 
     @Test

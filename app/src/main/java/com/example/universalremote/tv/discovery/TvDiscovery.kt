@@ -11,6 +11,7 @@ import com.example.universalremote.tv.DiscoveredTv
 import com.example.universalremote.tv.TvBrand
 import com.example.universalremote.tv.isLocalLanIp
 import com.example.universalremote.tv.normalizeHost
+import java.io.IOException
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
@@ -177,7 +178,7 @@ class SsdpTvDiscovery(context: Context) {
                         }
                     }
                 }
-            } catch (e: Exception) {
+            } catch (e: IOException) {
                 errorMessage = e.message ?: "Scan failed"
             } finally {
                 stopAndroidTvMdnsScan()

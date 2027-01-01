@@ -16,7 +16,7 @@ stored certificate pin, and drives them over each vendor's protocol.
 
 ## Certificate pin re-trust
 
-Saved TVs store a pin derived from the TV's TLS certificate. If the certificate changes ( renewed
+Saved TVs store a pin derived from the TV's TLS certificate. If the certificate changes (renewed
 cert, different device on the same IP, MITM), the connection is refused and the app surfaces a
 re-trust prompt built from the shared pure functions in
 `app/src/main/java/com/example/universalremote/tv/CertMismatchHandling.kt`. Re-trusting replaces the
