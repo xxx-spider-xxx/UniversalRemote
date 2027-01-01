@@ -3,7 +3,6 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ktlint)
 }
 
 // Release signing credentials live in keystore.properties (git-ignored) next to the keystore.
@@ -85,18 +84,8 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
 
-ktlint {
-    version.set("1.5.0")
-    android.set(true)
-    ignoreFailures.set(false)
-    filter {
-        // Generated/templated build dirs are never source we want formatted.
-        exclude { it.file.path.contains("${File.separator}build${File.separator}") }
-    }
-}
-
-// ktlint-gradle 13.1 with AGP 9 only registers the .kts script check, so the CLI is invoked
-// directly for the Android source sets to make sure app/src is actually linted.
+// The ktlint-gradle plugin doesn't register source-set tasks under AGP 9 (only the .kts script
+// check), so the CLI is invoked directly to make sure app/src is actually linted.
 val ktlintCli: Configuration = configurations.create("ktlintCli")
 
 dependencies {

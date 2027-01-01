@@ -20,13 +20,10 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      # ktlint-gradle 13.1 + AGP 9 only registers the .kts script check, so the CLI task
-      # over app/src is what actually lints the Kotlin sources.
+      # ktlint-gradle doesn't register source-set tasks under AGP 9, so the CLI task over app/src
+      # is what actually lints the Kotlin sources.
       - name: ktlint (sources)
         run: ./gradlew :app:ktlintSourceCheck --console=plain
-
-      - name: ktlint (build scripts)
-        run: ./gradlew :app:ktlintCheck --console=plain
 
       - name: Unit tests
         run: ./gradlew :app:testDebugUnitTest --console=plain

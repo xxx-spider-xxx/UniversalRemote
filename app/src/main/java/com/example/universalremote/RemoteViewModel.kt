@@ -474,6 +474,6 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
         discovery.close()
         mainHandler.removeCallbacksAndMessages(null)
         wolExecutor.shutdownNow()
-        super.onCleared()
+        // No super.onCleared(): ViewModel.onCleared is @EmptySuper (lint: EmptySuperCall).
     }
 }
