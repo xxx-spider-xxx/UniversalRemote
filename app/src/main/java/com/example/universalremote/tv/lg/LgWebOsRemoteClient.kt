@@ -5,6 +5,9 @@ import android.os.Looper
 import com.example.universalremote.tv.CertPinStore
 import com.example.universalremote.tv.InMemoryCertPinStore
 import com.example.universalremote.tv.LanTlsClient
+import com.example.universalremote.tv.allowsPlainHttpFallback
+import com.example.universalremote.tv.certMismatchStatus
+import com.example.universalremote.tv.connectionFailureMessage
 import com.example.universalremote.tv.RemoteKey
 import com.example.universalremote.tv.TvApp
 import com.example.universalremote.tv.TvBrand
@@ -140,7 +143,7 @@ class LgWebOsRemoteClient(
         pinStore = pinStore,
         onPinMismatch = { host ->
             postState(
-                status = "Certificate for $host changed — re-trust this TV to continue",
+                status = certMismatchStatus(host),
                 isConnected = false,
                 certMismatchHost = host,
             )
@@ -230,7 +233,7 @@ class LgWebOsRemoteClient(
                     pointerSocket = null
                     // A refused certificate is a decision for the user, not something to work
                     // around by dropping to the unencrypted port.
-                    if (allowFallback && useTls && lastState.certMismatchHost == null) {
+                    if (allowsPlainHttpFallback(allowFallback, useTls, lastState.certMismatchHost)) {
                         openConnection(
                             host = host,
                             token = token,
@@ -240,14 +243,10 @@ class LgWebOsRemoteClient(
                         )
                         return
                     }
-                    val reason = t.message?.takeIf { it.isNotBlank() } ?: "Connection failed"
-                    val mismatch = lastState.certMismatchHost
-                    val message = if (mismatch != null) {
-                        "Certificate for $mismatch changed — re-trust this TV to continue"
-                    } else {
-                        "Error: $reason"
-                    }
-                    postState(status = message, isConnected = false)
+                    postState(
+                        status = connectionFailureMessage(lastState.certMismatchHost, t.message),
+                        isConnected = false,
+                    )
                 }
 
                 override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {

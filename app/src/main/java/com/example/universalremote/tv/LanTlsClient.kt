@@ -144,9 +144,7 @@ class LanTlsClient(
                                 pinStore.remove(normalized)
                                 clientCache.remove(normalized)
                                 onPinMismatch?.invoke(decision.host)
-                                throw CertificateException(
-                                    "Certificate for ${decision.host} changed — re-trust this TV to continue"
-                                )
+                                throw CertificateException(certMismatchStatus(decision.host))
                             }
                         }
                     }

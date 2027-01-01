@@ -6,6 +6,8 @@ import android.util.Base64
 import com.example.universalremote.tv.CertPinStore
 import com.example.universalremote.tv.InMemoryCertPinStore
 import com.example.universalremote.tv.LanTlsClient
+import com.example.universalremote.tv.certMismatchStatus
+import com.example.universalremote.tv.connectionFailureMessage
 import com.example.universalremote.tv.RemoteKey
 import com.example.universalremote.tv.TvApp
 import com.example.universalremote.tv.TvBrand
@@ -166,7 +168,7 @@ class SamsungRemoteClient(
         pinStore = pinStore,
         onPinMismatch = { host ->
             postState(
-                status = "Certificate for $host changed — re-trust this TV to continue",
+                status = certMismatchStatus(host),
                 isConnected = false,
                 certMismatchHost = host,
             )
@@ -258,14 +260,10 @@ class SamsungRemoteClient(
                 override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                     if (connectionId != activeConnectionId.get()) return
                     socket = null
-                    val reason = t.message?.takeIf { it.isNotBlank() } ?: "Connection failed"
-                    val mismatch = lastState.certMismatchHost
-                    val message = if (mismatch != null) {
-                        "Certificate for $mismatch changed — re-trust this TV to continue"
-                    } else {
-                        "Error: $reason"
-                    }
-                    postState(status = message, isConnected = false)
+                    postState(
+                        status = connectionFailureMessage(lastState.certMismatchHost, t.message),
+                        isConnected = false,
+                    )
                 }
 
                 override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
