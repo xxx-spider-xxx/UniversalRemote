@@ -1,0 +1,74 @@
+name: Release
+
+# Tag-triggered signed release. Push a tag like v1.0 to cut a build:
+#   git tag -a v1.0 -m "v1.0" && git push origin v1.0
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  signed-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          # AGP 9 needs JDK 17+; Gradle 9.6 and Kotlin 2.2 are fine on 21.
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # keystore.properties and keystore/ are git-ignored, so they are recreated here from
+      # secrets. Without these the build silently falls back to the debug key.
+      - name: Restore signing material
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEYSTORE_BASE64:-}" ]; then
+            echo "::error::KEYSTORE_BASE64 secret is not set; cannot sign the release."
+            exit 1
+          fi
+          mkdir -p keystore
+          echo "$KEYSTORE_BASE64" | base64 -d > keystore/universalremote.jks
+          cat > keystore.properties <<EOF
+          storeFile=keystore/universalremote.jks
+          storePassword=${STORE_PASSWORD}
+          keyAlias=${KEY_ALIAS:-universalremote}
+          keyPassword=${KEY_PASSWORD:-$STORE_PASSWORD}
+          EOF
+
+      - name: ktlint (sources)
+        run: ./gradlew :app:ktlintSourceCheck --console=plain
+
+      - name: Unit tests
+        run: ./gradlew :app:testDebugUnitTest --console=plain
+
+      - name: Assemble signed release APK
+        run: ./gradlew :app:assembleRelease --console=plain
+
+      - name: Verify the release signature
+        run: |
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$BUILD_TOOLS/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk
+
+      - name: Upload signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-${{ github.ref_name }}
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-unit-test-results
+          path: app/build/test-results/testDebugUnitTest/
+          if-no-files-found: ignore

@@ -8,11 +8,11 @@ espressoCore = "3.7.0"
 # stale lint.jar whose Kotlin PSI calls are removed, which makes AGP silently disable
 # UnsafeLifecycleWhenUsage and RepeatOnLifecycleWrongUsage (ObsoleteLintCustomCheck).
 lifecycleRuntimeKtx = "2.11.1"
-# Left on 2026.02.01: the 2026.12.00 BOM pulls activity-compose/compose 1.13.x, which requires
-# compileSdk 37.1 (only android-37.0 is available here). Bump both together once that SDK is in.
-activityCompose = "1.8.0"
+# Kept in lockstep with the Compose BOM: the BOM's activity-compose entry and this explicit
+# declaration must agree, or Gradle reports a GradleDependency conflict.
+activityCompose = "1.13.1"
 kotlin = "2.2.10"
-composeBom = "2026.02.01"
+composeBom = "2026.12.00"
 okhttp = "4.12.0"
 
 [libraries]

@@ -15,8 +15,12 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.example.universalremote"
+    // 37.1 is required by the Compose 2026.12.00 BOM's AAR metadata (activity-compose/compose
+    // 1.13.x). targetSdk stays at 37: the minor level is a compile-time API surface only.
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {

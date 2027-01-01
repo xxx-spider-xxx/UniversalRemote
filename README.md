@@ -27,6 +27,13 @@ stored pin; the unencrypted fallback is only allowed when no pin can be establis
 Requires JDK 17+ (developed on JDK 25) and the Android SDK. `local.properties` holds the local SDK
 path and is git-ignored.
 
+The build compiles against **SDK platform 37.1** (`compileSdk { version = release(37) { minorApiLevel = 1 } }`),
+which the Compose 2026.12.00 BOM requires. `targetSdk` stays at 37 — the minor level only widens the
+compile-time API surface. If you only have `android-37.0` installed, install 37.1 via
+Android Studio's SDK Manager or download `platform-37.1_r01.zip` and unzip it into
+`<sdk>/platforms/android-37.1` (it must contain `android.jar`, `source.properties` **and**
+`package.xml`, or AGP won't recognise the platform).
+
 ```
 gradlew :app:assembleDebug          # build the debug APK
 gradlew :app:testDebugUnitTest      # 47 unit tests across 12 suites
@@ -66,12 +73,46 @@ To verify an APK is signed with the release key:
 
 Expected signer DN: `CN=UniversalRemote, O=spider, C=US`.
 
+## Release workflow
+
+`.github/workflows/release.yml` fires on tags matching `v*` and produces a **release-signed** APK.
+Cut a release with:
+
+```
+git tag -a v1.0 -m "v1.0"
+git push origin v1.0
+```
+
+The workflow recreates the signing material from repository secrets, because `keystore.properties`
+and `keystore/` are git-ignored:
+
+| Secret | Purpose |
+| --- | --- |
+| `KEYSTORE_BASE64` | `keystore/universalremote.jks` base64-encoded (`certutil -encode` / `base64 -w0`) |
+| `STORE_PASSWORD` | keystore password |
+| `KEY_ALIAS` | key alias (defaults to `universalremote`) |
+| `KEY_PASSWORD` | key password (defaults to `STORE_PASSWORD`) |
+
+It then runs ktlint, the unit tests and `:app:assembleRelease`, verifies the signature with
+`apksigner`, and uploads `app-release-<tag>.apk`. If `KEYSTORE_BASE64` is missing the job fails
+loudly rather than shipping a debug-signed APK.
+
 ## Testing status
 
 - Unit tests: passing (Samsung 8, LanTlsClient 6, AndroidTvProtocol 5, CertMismatchHandling 4,
   LG 4, Roku 4, IrBlaster 4, TvNetworkUtils 4, WakeOnLan 3, TvDiscovery 2, ProtoCodec 2, 1 example).
 - On-device behaviour — the re-trust banner and the per-brand text injection — is **not yet
   verified**; no TV/emulator was attached during development.
+
+## Local build gotcha
+
+Release builds occasionally hang with flat CPU in `lintVitalRelease` / `mergeReleaseResources`
+(file-system watching on Windows). Killing the Gradle client and re-running finishes in ~20s;
+`--no-daemon` or `-Dorg.gradle.vfs.watch=false` avoid it if it recurs.
+
+After moving or renaming an SDK platform directory, clear the cached path with
+`gradlew --stop` and delete `.gradle/configuration-cache`, otherwise the configuration cache keeps
+pointing at the old location and compilation fails with "Specified Dependency Does Not Exist".
 
 ## CI
 
