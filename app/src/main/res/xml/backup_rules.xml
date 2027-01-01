@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+   Sample backup rules file; uncomment and customize as necessary.
+   See https://developer.android.com/guide/topics/data/autobackup
+   for details.
+   Note: This file is ignored for devices older than API 31
+   See https://developer.android.com/about/versions/12/backup-restore
+-->
+<full-backup-content>
+    <!--
+      Android 11 and below: exclude the single prefs file holding pairing tokens
+      plus cached LAN addresses. Newer devices use data_extraction_rules.xml.
+    -->
+    <exclude domain="sharedpref" path="universal_remote_prefs.xml"/>
+    <!-- SavedTvStore keeps pairing tokens (pairing_token_<host>) alongside cached IPs,
+         names and MACs, so it must be excluded from backup too. -->
+    <exclude domain="sharedpref" path="universal_remote_saved_tvs.xml"/>
+</full-backup-content>

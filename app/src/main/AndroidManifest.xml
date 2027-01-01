@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Required for SSDP multicast TV auto-discovery on local Wi-Fi -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <!-- Optional IR blaster fallback for phones with infrared hardware -->
+    <uses-permission android:name="android.permission.TRANSMIT_IR" />
+    <uses-feature
+        android:name="android.hardware.consumerir"
+        android:required="false" />
+
+    <!--
+      Cleartext scope: Roku ECP (http://<lan-ip>:8060) and older LG webOS TVs
+      (ws://<lan-ip>:3000) speak plain HTTP/WS and cannot use TLS. Android network
+      security configs match hostnames, not literal IPs, so a domain-scoped config
+      cannot cover these LAN addresses. usesCleartextTraffic="true" is therefore
+      required; every cleartext request is gated by isLocalLanIp() in the clients,
+      which rejects anything outside RFC1918/private/link-local/loopback ranges.
+      Samsung (:8002) and Android TV (:8001) use wss:// with self-signed certs.
+    -->
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.UniversalRemote"
+        android:usesCleartextTraffic="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.UniversalRemote"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+   Sample data extraction rules file; uncomment and customize as necessary.
+   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
+   for details.
+-->
+<data-extraction-rules>
+    <!--
+      UniversalRemote stores no accounts or cloud data. Pairing tokens (Samsung
+      `token`, LG `client-key`) are device secrets tied to one TV, so they are
+      excluded from cloud backup and device transfer. Re-pairing after a restore
+      costs one prompt on the TV; IP, MAC and brand settings still carry over.
+    -->
+    <cloud-backup>
+        <exclude domain="sharedpref" path="universal_remote_prefs.xml"/>
+        <exclude domain="sharedpref" path="universal_remote_saved_tvs.xml"/>
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="universal_remote_prefs.xml"/>
+        <exclude domain="sharedpref" path="universal_remote_saved_tvs.xml"/>
+    </device-transfer>
+</data-extraction-rules>

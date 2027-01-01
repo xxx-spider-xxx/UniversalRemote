@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Signal arcs above remote -->
+    <path
+        android:pathData="M45,28 A12,12 0 0,1 63,28"
+        android:strokeWidth="2.4"
+        android:strokeColor="#64B5F6"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M49,32 A6.5,6.5 0 0,1 59,32"
+        android:strokeWidth="2.4"
+        android:strokeColor="#90CAF9"
+        android:strokeLineCap="round" />
+
+    <!-- Minimalist remote body (within adaptive icon 66dp safe zone) -->
+    <path
+        android:fillColor="#232B3A"
+        android:pathData="M44,36 L64,36 Q70,36 70,42 L70,74 Q70,80 64,80 L44,80 Q38,80 38,74 L38,42 Q38,36 44,36 Z"
+        android:strokeWidth="1.5"
+        android:strokeColor="#4A5872" />
+
+    <!-- Power button -->
+    <path
+        android:fillColor="#E53935"
+        android:pathData="M46,42 A3.5,3.5 0 1,1 45.99,42 Z" />
+
+    <!-- Mute pill -->
+    <path
+        android:fillColor="#3A465C"
+        android:pathData="M56,43.5 L63,43.5 A1.5,1.5 0 0,1 63,46.5 L56,46.5 A1.5,1.5 0 0,1 56,43.5 Z" />
+
+    <!-- D-pad outer ring -->
+    <path
+        android:fillColor="#333F54"
+        android:pathData="M54,49.5 A10.5,10.5 0 1,1 53.99,49.5 Z" />
+
+    <!-- OK center button -->
+    <path
+        android:fillColor="#64B5F6"
+        android:pathData="M54,56 A4,4 0 1,1 53.99,56 Z" />
+
+    <!-- Volume & Channel pills -->
+    <path
+        android:fillColor="#3A465C"
+        android:pathData="M45,73 L50,73 A2,2 0 0,1 50,77 L45,77 A2,2 0 0,1 45,73 Z" />
+    <path
+        android:fillColor="#3A465C"
+        android:pathData="M58,73 L63,73 A2,2 0 0,1 63,77 L58,77 A2,2 0 0,1 58,73 Z" />
+</vector>
