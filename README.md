@@ -45,6 +45,27 @@ create per-source-set tasks, so `app/src` would silently go unlinted. The `ktlin
 `src/main`, `src/test` and `src/androidTest`. Style is configured in `.editorconfig`
 (android_studio style, 4-space indent, 120 columns, and PascalCase allowed for `@Composable`).
 
+## Release signing
+
+Release builds are signed with `keystore/universalremote.jks` using the credentials in
+`keystore.properties`. Both are git-ignored, so a fresh checkout has no signing material and falls
+back to the debug key — the build still succeeds, it is just not release-signed.
+
+To set this up on a new machine:
+
+```
+copy keystore.properties.example keystore.properties
+# then edit keystore.properties with your real keystore path and passwords
+```
+
+To verify an APK is signed with the release key:
+
+```
+%ANDROID_SDK%\build-tools\<version>\apksigner.bat verify --print-certs app\build\outputs\apk\release\app-release.apk
+```
+
+Expected signer DN: `CN=UniversalRemote, O=spider, C=US`.
+
 ## Testing status
 
 - Unit tests: passing (Samsung 8, LanTlsClient 6, AndroidTvProtocol 5, CertMismatchHandling 4,

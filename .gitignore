@@ -18,3 +18,7 @@ local.properties
 build/
 */build/
 .kotlin/
+
+# Release signing: keystore and its credentials stay out of git
+/keystore/
+/keystore.properties
